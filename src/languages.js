@@ -18,6 +18,7 @@ const JAVA = {
         ...C_LIKE_SURROUND,
         'for': 'for (${1:int i = 0}; ${2:i < n}; ${3:i++}) {\n${body}\n}',
         'try / catch': 'try {\n${body}\n} catch (${1:Exception} ${2:e}) {\n\t${3:throw new RuntimeException(e);}\n}',
+        'try / catch / finally': 'try {\n${body}\n} catch (${1:Exception} ${2:e}) {\n\t${3:throw new RuntimeException(e);}\n} finally {\n\t$0\n}',
         'try / finally': 'try {\n${body}\n} finally {\n\t$0\n}',
         'synchronized': 'synchronized (${1:this}) {\n${body}\n}',
     },
@@ -30,6 +31,7 @@ const JAVASCRIPT = {
         'for': 'for (let ${1:i} = 0; ${1:i} < ${2:n}; ${1:i}++) {\n${body}\n}',
         'for…of': 'for (const ${1:item} of ${2:items}) {\n${body}\n}',
         'try / catch': 'try {\n${body}\n} catch (${1:e}) {\n\t$0\n}',
+        'try / catch / finally': 'try {\n${body}\n} catch (${1:e}) {\n\t$2\n} finally {\n\t$0\n}',
         'try / finally': 'try {\n${body}\n} finally {\n\t$0\n}',
     },
 };

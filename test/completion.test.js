@@ -73,7 +73,7 @@ test('the preview of a code action is its edit, without the typed dot', async ()
 test('editor commands and surround templates are offered for a statement', async () => {
     const { list } = setUp();
     const titles = labels(await list());
-    for (const title of ['Reformat code', 'Add logpoint', 'Copy reference', "Surround with 'try / catch'"]) {
+    for (const title of ['Reformat code', 'Add logpoint', 'Copy reference', "Surround with 'try / catch'", "Surround with 'try / catch / finally'"]) {
         assert.ok(titles.includes(title), title);
     }
     assert.strictEqual(find(await list(), 'Reformat code').filterText, 'Reformat code format fmt');
