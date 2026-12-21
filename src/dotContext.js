@@ -59,11 +59,16 @@ class DotContext {
         return this.isCommandsOnly ? vscode.CompletionItemKind.Event : vscode.CompletionItemKind.Snippet;
     }
 
-    /** The document's lines as they will be once the typed dot(s) and filter are gone. */
-    linesWithoutTyped() {
+    /** The document's text as it will be once the typed dot(s) and filter are gone. */
+    textWithoutTyped() {
         const text = this.doc.getText();
         const at = this.doc.offsetAt(this.dot);
-        return (text.slice(0, at) + text.slice(at + this.typedLength)).split(/\r?\n/);
+        return text.slice(0, at) + text.slice(at + this.typedLength);
+    }
+
+    /** The document's lines as they will be once the typed dot(s) and filter are gone. */
+    linesWithoutTyped() {
+        return this.textWithoutTyped().split(/\r?\n/);
     }
 
     /** One level of indentation in the editor showing the document. */

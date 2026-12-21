@@ -6,6 +6,7 @@
 - dotcmd's commands are also in VS Code's ⌘. menu (Ctrl+. on Windows and Linux), next to the language server's quick fixes, without repeating what the menu already has. They act on the selection, or on the name and the statement at the cursor; on a `}` line, on the statement that block belongs to.
 - The fixes ⌘. offers where you type the dot, such as "Import 'List'", are in the list too. Typing the dot changes the code, so dotcmd asks for them before: whenever the cursor rests, and again when the file's errors change.
 - ⌘. while dotcmd's list is open removes the dot and the search typed after it, then opens the ⌘. menu on the code without them, so a fix such as an import doesn't leave the dot behind. ⌘Z brings the text back.
+- Code actions are asked for again when anything in the file has changed, instead of reusing an earlier answer for the same spot.
 
 ## 0.0.3
 

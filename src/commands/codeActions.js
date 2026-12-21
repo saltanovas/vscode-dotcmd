@@ -8,7 +8,8 @@ const { asOwnRequest } = require('../ownRequests');
 
 /**
  * The request for one dot is shared by every keystroke typed after it, so if the server is slow,
- * its actions still show up as soon as the next letter is typed.
+ * its actions still show up as soon as the next letter is typed. It is keyed by the code without
+ * what was typed: once anything else in the file changes, the server is asked again.
  */
 const requestCache = { key: undefined, promise: undefined };
 
@@ -52,7 +53,7 @@ function queryRanges(target) {
 }
 
 function cachedRequest(ctx, queries) {
-    const key = `${ctx.uri}#${ctx.doc.offsetAt(ctx.dot)}#${ctx.doc.getText(ctx.target.range).length}`;
+    const key = `${ctx.uri}#${ctx.doc.offsetAt(ctx.dot)}#${ctx.dotCount}\n${ctx.textWithoutTyped()}`;
     if (requestCache.key !== key) {
         requestCache.key = key;
         requestCache.promise = Promise.all(queries.map(query => fetchCodeActions(ctx.uri, query)));
