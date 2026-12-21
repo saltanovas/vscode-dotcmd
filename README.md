@@ -46,7 +46,7 @@ while you type, set:
 
 VS Code doesn't let extensions style the suggest list. [`extras/suggest-widget.css`](extras/suggest-widget.css)
 adds IntelliJ's grey and red bulbs, the separator and the "Commands" heading; load it with a
-custom-CSS extension such as *Custom CSS and JS Loader* (instructions in the file).
+custom-CSS extension such as [Custom CSS and JS Loader](https://marketplace.visualstudio.com/items?itemName=be5invis.vscode-custom-css).
 
 ## Troubleshooting
 
@@ -61,9 +61,9 @@ Download the `.vsix` from [Releases](https://github.com/saltanovas/vscode-dotcmd
 ## Development
 
 ```sh
-npm test               # tests against a small mock of the vscode API (test/vscode-mock.js)
-./build.sh             # builds dist/dotcmd-<version>.vsix (needs node and zip; no npm install)
-./install.sh           # builds and installs it into VS Code (Stable and Insiders)
+npm test     # tests against a small mock of the vscode API (test/vscode-mock.js)
+./build.sh   # builds dist/dotcmd-<version>.vsix (needs node and zip; no npm install)
+./install.sh # builds and installs it into VS Code (Stable and Insiders)
 ```
 
 Press F5 in VS Code to run the extension in a development window (`.vscode/launch.json`).
