@@ -78,15 +78,19 @@ Press F5 to run dotcmd in a development window. `npm install` adds VS Code type 
 |------|---------------|
 | `src/extension.js` | Activation and wiring: providers, commands and listeners |
 | `src/completion.js` | Collects commands and turns them into suggestions |
+| `src/codeActionMenu.js` | Adds the commands to VS Code's ⌘. menu |
+| `src/actionsBeforeDot.js` | Asks what ⌘. offers at the cursor before a dot is typed there |
+| `src/ownRequests.js` | Keeps dotcmd's own code action requests out of its ⌘. menu entries |
 | `src/target.js`, `src/dotContext.js` | Finds the code before the dot and shares its context |
 | `src/commands/` | Commands from the language server, editor and language-specific templates |
 | `src/focus.js`, `src/navigation.js` | Tracks the selected suggestion and highlights its target |
 | `src/preview.js` | Previews in the suggestion details |
 | `src/languages.js` | Language-specific templates and support |
+| `src/memberAccess.js` | Whether a dot after some code can be member access (per language, for `}`) |
 | `src/constants.js`, `src/settings.js` | Names, settings and tunables |
 | `images/` | Extension icon |
 
-To add a command, create a `DotCommand` in `src/commands/` and register its source in `collectCommands` in `src/completion.js`.
+To add a command, create a `DotCommand` in `src/commands/` and register its source in `collectCommands` in `src/completion.js`. To support another language, add it to `dotcmd.languages` in `package.json` and give it an entry in `src/languages.js`: its surround templates, whether *Invert 'if' condition* applies, and which rule in `src/memberAccess.js` tells what its `}` ends.
 
 GitHub Actions runs the tests and builds the `.vsix` on every push. To release a version, update `package.json` and `CHANGELOG.md`, then push its `v<version>` tag. The workflow publishes a GitHub Release with the `.vsix`.
 
