@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.0.4
 
 - `}.` after a condition that spans several lines (`if (` … `) {`) acts on the whole statement, not just its last line.
 - dotcmd's commands are also in VS Code's ⌘. menu (Ctrl+. on Windows and Linux), next to the language server's quick fixes, without repeating what the menu already has. They act on the selection, or on the name and the statement at the cursor; on a `}` line, on the statement that block belongs to.

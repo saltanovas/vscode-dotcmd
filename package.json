@@ -3,7 +3,7 @@
   "displayName": "dotcmd",
   "icon": "images/icon.png",
   "description": "Code actions alongside completions, inspired by JetBrains",
-  "version": "0.0.3",
+  "version": "0.0.4",
   "publisher": "saltanovas",
   "license": "MIT",
   "repository": {
