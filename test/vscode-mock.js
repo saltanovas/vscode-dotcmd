@@ -87,6 +87,7 @@ const vscode = {
     Position, Range, Selection, Uri, Location, CompletionItem, CompletionList, TextEdit, WorkspaceEdit,
     MarkdownString, SnippetString, SourceBreakpoint, ThemeColor,
     CompletionItemKind: { Text: 0, Event: 22, Snippet: 27 },
+    Disposable: { from: (...disposables) => ({ dispose: () => disposables.forEach(d => d.dispose()) }) },
     CodeActionTriggerKind: { Invoke: 1, Automatic: 2 },
     CodeAction: class { constructor(title, kind) { this.title = title; this.kind = kind; } },
     CodeActionKind: (() => {
@@ -117,6 +118,7 @@ const vscode = {
     languages: {
         registerCompletionItemProvider: (selector, provider) => { recorded.provider = provider; return { dispose() {} }; },
         registerCodeActionsProvider: (selector, provider) => { recorded.codeActionProvider = provider; return { dispose() {} }; },
+        onDidChangeDiagnostics: noEvent,
     },
     commands: {
         registerCommand: (id, callback) => { recorded.commands[id] = callback; return { dispose() {} }; },

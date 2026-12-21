@@ -161,3 +161,53 @@ test('copy reference gives the Java qualified name of the declaration', async ()
 });
 
 const rangeOf = ({ start, end }) => [start.line, start.character, end.line, end.character];
+
+test("what ⌘. offered before the dot was typed is listed, e.g. an import", async () => {
+    const { remember } = require('../src/actionsBeforeDot');
+    reset();
+    const path = `/ws/src/Before${Math.random()}.java`;
+    const before = createDocument(path, '    private Path file;');
+    const importPath = { title: "Import 'Path' (java.nio.file)", kind: { value: 'quickfix' }, diagnostics: [{ severity: 0, range: new Range(0, 12, 0, 16) }] };
+    let cleanText = true;
+    handlers['vscode.executeCodeActionProvider'] = async () => (cleanText ? [importPath] : []);
+    remember(openEditor(before, new Position(0, 16)));
+
+    cleanText = false;   // with the dot typed, the server no longer offers the import
+    const after = createDocument(path, '    private Path..impor file;');
+    const editor = openEditor(after, new Position(0, 23));
+    const provider = new CommandCompletionProvider(new FocusTracker(log), log);
+    const result = await provider.provideCompletionItems(after, new Position(0, 23), token);
+    const item = find(result, "Import 'Path' (java.nio.file)");
+    assert.ok(item, 'import listed');
+    assert.strictEqual(item.label.detail, ROW_MARKER.fix);
+
+    cleanText = true;    // accepting removes the dot: the server offers it again, and it is applied
+    await commandOf(item).run(editor);
+    assert.ok(recorded.executed.some(([id]) => id === 'vscode.executeCodeActionProvider'));
+});
+
+test('what ⌘. offers is asked again when the errors change (e.g. right after an undo)', async () => {
+    const { registerActionsBeforeDot, remember } = require('../src/actionsBeforeDot');
+    reset();
+    let fireDiagnostics;
+    vscode.languages.onDidChangeDiagnostics = (listener) => { fireDiagnostics = listener; return { dispose() {} }; };
+    const registration = registerActionsBeforeDot();
+    const path = `/ws/src/Undo${Math.random()}.java`;
+    const before = createDocument(path, '    private List pools;');
+    const importList = { title: "Import 'List' (java.util)", kind: { value: 'quickfix' }, diagnostics: [{ severity: 0, range: new Range(0, 12, 0, 16) }] };
+    let errorReported = false;   // the server hasn't reported "List cannot be resolved" yet
+    handlers['vscode.executeCodeActionProvider'] = async (uri, range) => (errorReported && range.start.character === 16 ? [importList] : []);
+    const editor = openEditor(before, new Position(0, 16));
+    remember(editor);
+
+    errorReported = true;
+    fireDiagnostics({ uris: [before.uri] });
+    await new Promise(resolve => setTimeout(resolve, 400));
+
+    const after = createDocument(path, '    private List..import pools;');
+    openEditor(after, new Position(0, 24));
+    const provider = new CommandCompletionProvider(new FocusTracker(log), log);
+    const result = await provider.provideCompletionItems(after, new Position(0, 24), token);
+    assert.ok(find(result, "Import 'List' (java.util)"));
+    registration.dispose();
+});

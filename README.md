@@ -14,7 +14,7 @@ if (order.isEmpty()) {
 }..
 ```
 
-The list might offer to invert the condition, extract a method, reformat the block, comment it out or surround it with a `try / catch / finally`. Quick fixes and refactorings come from your language server, with fixes for errors and warnings first.
+The list might offer to invert the condition, extract a method, reformat the block, comment it out or surround it with a `try / catch / finally`. Quick fixes and refactorings come from your language server, with fixes for errors and warnings first. The fixes ⌘. offers right where you type the dot, such as "Import 'Path'", are listed too.
 
 After a name like `order..`, you can rename it, find its usages, go to its declaration or view its documentation. Keep typing to filter: `.fmt` for reformatting, `.wrap` for surrounding code, or `.log` for a logpoint.
 

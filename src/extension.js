@@ -10,6 +10,7 @@ const { FocusTracker } = require('./focus');
 const { CommandCompletionProvider } = require('./completion');
 const { registerNavigation } = require('./navigation');
 const { registerCodeActionMenu } = require('./codeActionMenu');
+const { registerActionsBeforeDot } = require('./actionsBeforeDot');
 
 /** @param {vscode.ExtensionContext} context */
 function activate(context) {
@@ -23,6 +24,7 @@ function activate(context) {
         focus,
         registerForConfiguredLanguages(provider),
         ...registerNavigation(focus),
+        registerActionsBeforeDot(),
         vscode.commands.registerCommand(COMMANDS.run, (command) => runCommand(command, focus)),
         // the heading row does nothing when accepted
         vscode.commands.registerCommand(COMMANDS.heading, () => undefined),

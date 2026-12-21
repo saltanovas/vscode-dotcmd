@@ -56,6 +56,9 @@ const LIMITS = Object.freeze({
  */
 const CODE_ACTION_TIMEOUT_MS = 500;
 
+/** How long the cursor must rest before dotcmd asks what ⌘. would offer there (see actionsBeforeDot.js). */
+const CURSOR_REST_MS = 300;
+
 /** A code action that wasn't resolved before it was chosen is asked for again; the server may still be catching up. */
 const CODE_ACTION_RETRY = Object.freeze({ attempts: 5, delayMs: 150 });
 
@@ -74,6 +77,7 @@ module.exports = {
     SORT_LAST,
     LIMITS,
     CODE_ACTION_TIMEOUT_MS,
+    CURSOR_REST_MS,
     CODE_ACTION_RETRY,
     WHOLE_FILE_ACTION_TITLE,
 };

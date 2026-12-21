@@ -3,6 +3,7 @@
 const vscode = require('vscode');
 const { GROUP, CODE_ACTION_TIMEOUT_MS, CODE_ACTION_RETRY, WHOLE_FILE_ACTION_TITLE } = require('../constants');
 const { codeBlock, changedLines } = require('../preview');
+const { actionsBeforeDot } = require('../actionsBeforeDot');
 const { asOwnRequest } = require('../ownRequests');
 
 /**
@@ -12,23 +13,29 @@ const { asOwnRequest } = require('../ownRequests');
 const requestCache = { key: undefined, promise: undefined };
 
 /**
- * Commands for the code actions available on the target, deduplicated by title.
+ * Commands for the code actions available on the target, deduplicated by title: first what ⌘. offered
+ * where the dot is, asked for before it was typed, then what the server offers with the dot there.
  * @param {import('../dotContext').DotContext} ctx
  * @returns {Promise<import('./dotCommand').DotCommand[]>}
  */
 async function codeActionCommands(ctx) {
     const queries = queryRanges(ctx.target);
-    const responses = await withTimeout(cachedRequest(ctx, queries), CODE_ACTION_TIMEOUT_MS) ?? [];
+    const beforeDot = actionsBeforeDot(ctx);
+    const [actionsBefore, responses] = await withTimeout(
+        Promise.all([beforeDot ?? [], cachedRequest(ctx, queries)]), CODE_ACTION_TIMEOUT_MS) ?? [[], []];
     const titles = new Set();
     const commands = [];
+    const add = (action, makeCommand) => {
+        if (titles.has(action.title)) return;
+        // the editor command "Optimize imports" does the same
+        if (kindOf(action).startsWith('source.organizeImports')) return;
+        titles.add(action.title);
+        commands.push(makeCommand());
+    };
+    const atDot = new vscode.Range(ctx.dot, ctx.dot);
+    actionsBefore.forEach(action => add(action, () => codeActionBeforeDotCommand(ctx, atDot, action)));
     responses.forEach((actions, queryIndex) => {
-        actions.forEach((action, index) => {
-            if (titles.has(action.title)) return;
-            // the editor command "Optimize imports" does the same
-            if (kindOf(action).startsWith('source.organizeImports')) return;
-            titles.add(action.title);
-            commands.push(codeActionCommand(ctx, queries[queryIndex], index, action));
-        });
+        actions.forEach((action, index) => add(action, () => codeActionCommand(ctx, queries[queryIndex], index, action)));
     });
     return commands;
 }
@@ -95,6 +102,33 @@ function codeActionCommand(ctx, query, index, action) {
     };
 }
 
+/**
+ * An action computed on the code without the dot. Once the dot is removed the code is that again,
+ * so it is simply asked for again at the same spot and applied as it is.
+ * @returns {import('./dotCommand').DotCommand}
+ */
+function codeActionBeforeDotCommand(ctx, query, action) {
+    return {
+        ctx,
+        title: action.title,
+        group: isFixForProblem(action) ? GROUP.fix : GROUP.codeAction,
+        highlight: () => highlightOf(action, query, ctx.target),
+        preview() {
+            if (!action.edit) return undefined;
+            const lines = changedLines(ctx.linesWithoutTyped(), editsOn(ctx.uri, action.edit));
+            return lines.length ? codeBlock(lines, ctx.languageId) : undefined;
+        },
+        async run() {
+            const fresh = await retry(() => fetchResolved(ctx.uri, query, action.title));
+            if (!fresh) {
+                vscode.window.showInformationMessage(`"${action.title}" is no longer available here.`);
+                return;
+            }
+            return apply(fresh.edit, fresh);
+        },
+    };
+}
+
 async function apply(edit, action) {
     if (isPlainCommand(action)) {
         await vscode.commands.executeCommand(action.command, ...(action.arguments ?? []));
@@ -102,6 +136,13 @@ async function apply(edit, action) {
     }
     if (edit) await vscode.workspace.applyEdit(edit);
     if (action.command) await vscode.commands.executeCommand(action.command.command, ...(action.command.arguments ?? []));
+}
+
+/** The action with this title at `query`, resolved (with its edit). */
+async function fetchResolved(uri, query, title) {
+    const index = (await fetchCodeActions(uri, query)).findIndex(action => action.title === title);
+    if (index < 0) return undefined;
+    return findSame(await fetchCodeActions(uri, query, index + 1), title, index);
 }
 
 /** The action with this title, preferably at the same position as before. */

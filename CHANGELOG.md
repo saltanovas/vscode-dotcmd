@@ -4,6 +4,7 @@
 
 - `}.` after a condition that spans several lines (`if (` … `) {`) acts on the whole statement, not just its last line.
 - dotcmd's commands are also in VS Code's ⌘. menu (Ctrl+. on Windows and Linux), next to the language server's quick fixes, without repeating what the menu already has. They act on the selection, or on the name and the statement at the cursor; on a `}` line, on the statement that block belongs to.
+- The fixes ⌘. offers where you type the dot, such as "Import 'List'", are in the list too. Typing the dot changes the code, so dotcmd asks for them before: whenever the cursor rests, and again when the file's errors change.
 
 ## 0.0.3
 
