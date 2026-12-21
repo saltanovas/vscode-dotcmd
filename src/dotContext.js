@@ -3,7 +3,8 @@ const vscode = require('vscode');
 
 /**
  * Everything about one dot: the document, what was typed and the code it was typed after.
- * Every command offered for that dot keeps a reference to it.
+ * Every command offered for that dot keeps a reference to it. Commands offered in VS Code's ⌘.
+ * menu get one too, with nothing typed (`typedLength` 0).
  */
 class DotContext {
     /**
@@ -16,7 +17,7 @@ class DotContext {
         this.uri = doc.uri;
         this.languageId = doc.languageId;
         this.dot = typedDot.dot;
-        this.dotCount = typedDot.dotCount;
+        this.dotCount = typedDot.dotCount ?? 0;
         this.filter = typedDot.filter;
         this.typedLength = typedDot.typedLength;
         this.target = target;

@@ -2,7 +2,7 @@
 
 Code actions alongside completions, inspired by JetBrains.
 
-When you type `.` in VS Code, you get completion suggestions. dotcmd adds commands for the code before the dot to that same list. Type `.` to see them alongside regular suggestions, or `..` to bring them to the top. Pick a command and the dots disappear as it runs.
+When you type `.` in VS Code, you get completion suggestions. dotcmd adds commands for the code before the dot to that same list. Type `.` to see them alongside regular suggestions, or `..` to bring them to the top. Pick a command and the dots disappear as it runs. The same commands are also in VS Code's ⌘. menu (Ctrl+. on Windows and Linux), next to your language server's quick fixes.
 
 ## What you can do
 
@@ -17,6 +17,8 @@ if (order.isEmpty()) {
 The list might offer to invert the condition, extract a method, reformat the block, comment it out or surround it with a `try / catch / finally`. Quick fixes and refactorings come from your language server, with fixes for errors and warnings first.
 
 After a name like `order..`, you can rename it, find its usages, go to its declaration or view its documentation. Keep typing to filter: `.fmt` for reformatting, `.wrap` for surrounding code, or `.log` for a logpoint.
+
+In the ⌘. menu, the commands act on the selection or, without one, on the name under the cursor and the statement on the cursor's line (on a `}` line, the statement that block belongs to). dotcmd leaves out anything the menu already has, such as a *Surround with try/catch* from your language server or *Organize imports*. They only appear when you open the menu, so they don't add lightbulbs.
 
 As you move through the commands, dotcmd highlights the code each one will act on. Many commands also show a preview of the result in the suggestion details (Ctrl+Space). Use Ctrl+. to accept a suggestion and immediately type another dot.
 

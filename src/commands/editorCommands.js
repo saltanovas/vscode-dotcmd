@@ -34,10 +34,12 @@ const EDITOR_COMMANDS = [
  * The editor commands that apply to this dot, minus those the language server already offers.
  * @param {import('../dotContext').DotContext} ctx
  * @param {string[]} offeredTitles
+ * @param {string[]} [on]  only the commands acting on these ('target', 'name', 'imports')
  * @returns {import('./dotCommand').DotCommand[]}
  */
-function editorCommands(ctx, offeredTitles) {
+function editorCommands(ctx, offeredTitles, on) {
     return EDITOR_COMMANDS
+        .filter(spec => !on || on.includes(spec.on))
         .filter(spec => spec.on !== 'name' || ctx.target.name)
         .filter(spec => !offeredTitles.some(title => sameTitle(title, spec.title)))
         .map(spec => ({

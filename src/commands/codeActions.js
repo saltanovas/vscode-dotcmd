@@ -3,6 +3,7 @@
 const vscode = require('vscode');
 const { GROUP, CODE_ACTION_TIMEOUT_MS, CODE_ACTION_RETRY, WHOLE_FILE_ACTION_TITLE } = require('../constants');
 const { codeBlock, changedLines } = require('../preview');
+const { asOwnRequest } = require('../ownRequests');
 
 /**
  * The request for one dot is shared by every keystroke typed after it, so if the server is slow,
@@ -55,7 +56,7 @@ function cachedRequest(ctx, queries) {
 /** @returns {Promise<(vscode.CodeAction | vscode.Command)[]>} */
 async function fetchCodeActions(uri, query, resolveCount) {
     try {
-        const actions = await vscode.commands.executeCommand('vscode.executeCodeActionProvider', uri, query, undefined, resolveCount);
+        const actions = await asOwnRequest(() => vscode.commands.executeCommand('vscode.executeCodeActionProvider', uri, query, undefined, resolveCount));
         return (actions ?? []).filter(action => action && !action.disabled);
     } catch {
         return [];

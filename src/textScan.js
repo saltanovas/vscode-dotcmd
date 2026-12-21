@@ -86,4 +86,4 @@ function isParenthesized(text) {
     return text.startsWith('(') && matchForward(text, 0) === text.length - 1;
 }
 
-module.exports = { IDENTIFIER_CHAR, matchBackward, matchForward, splitTopLevel, isParenthesized };
+module.exports = { IDENTIFIER_CHAR, QUOTES, skipString, skipComment, matchBackward, matchForward, splitTopLevel, isParenthesized };

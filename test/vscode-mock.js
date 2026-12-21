@@ -87,6 +87,12 @@ const vscode = {
     Position, Range, Selection, Uri, Location, CompletionItem, CompletionList, TextEdit, WorkspaceEdit,
     MarkdownString, SnippetString, SourceBreakpoint, ThemeColor,
     CompletionItemKind: { Text: 0, Event: 22, Snippet: 27 },
+    CodeActionTriggerKind: { Invoke: 1, Automatic: 2 },
+    CodeAction: class { constructor(title, kind) { this.title = title; this.kind = kind; } },
+    CodeActionKind: (() => {
+        const kind = (value) => ({ value, append: (part) => kind(value ? `${value}.${part}` : part) });
+        return { Empty: kind(''), Refactor: kind('refactor'), RefactorRewrite: kind('refactor.rewrite') };
+    })(),
     DiagnosticSeverity: { Error: 0, Warning: 1, Information: 2, Hint: 3 },
     SymbolKind: { Class: 4, Method: 5, Field: 7, Enum: 9, Interface: 10, Struct: 22 },
     OverviewRulerLane: { Full: 7 },
@@ -110,6 +116,7 @@ const vscode = {
     },
     languages: {
         registerCompletionItemProvider: (selector, provider) => { recorded.provider = provider; return { dispose() {} }; },
+        registerCodeActionsProvider: (selector, provider) => { recorded.codeActionProvider = provider; return { dispose() {} }; },
     },
     commands: {
         registerCommand: (id, callback) => { recorded.commands[id] = callback; return { dispose() {} }; },
