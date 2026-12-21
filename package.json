@@ -2,7 +2,7 @@
   "name": "dotcmd",
   "displayName": "dotcmd",
   "icon": "images/icon.png",
-  "description": "IntelliJ-style command completion: type '.' after code for its code actions and editor commands in the completion list, or '..' to put them first.",
+  "description": "Code actions alongside completions, inspired by JetBrains",
   "version": "0.0.3",
   "publisher": "saltanovas",
   "license": "MIT",
