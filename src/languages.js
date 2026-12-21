@@ -4,6 +4,9 @@
 // "Surround with" templates: `${body}` becomes the target's lines, indented one level; `$1`,
 // `${1:default}` and `$0` are snippet tab stops. Templates use tabs; they are converted to the
 // editor's indentation when inserted.
+//
+// `closingBrace`: how to tell whether a `}` ends an expression, which a dot may follow as member
+// access, or a statement, after which the commands come first. One of the rules in memberAccess.js.
 
 const C_LIKE_SURROUND = {
     'if': 'if (${1:condition}) {\n${body}\n}',
@@ -14,6 +17,7 @@ const C_LIKE_SURROUND = {
 
 const JAVA = {
     invertIf: true,
+    closingBrace: 'java',
     surround: {
         ...C_LIKE_SURROUND,
         'for': 'for (${1:int i = 0}; ${2:i < n}; ${3:i++}) {\n${body}\n}',
@@ -26,6 +30,7 @@ const JAVA = {
 
 const JAVASCRIPT = {
     invertIf: true,
+    closingBrace: 'controlFlow',
     surround: {
         ...C_LIKE_SURROUND,
         'for': 'for (let ${1:i} = 0; ${1:i} < ${2:n}; ${1:i}++) {\n${body}\n}',
@@ -38,6 +43,7 @@ const JAVASCRIPT = {
 
 const GO = {
     invertIf: false,
+    closingBrace: 'controlFlow',
     surround: {
         'if': 'if ${1:condition} {\n${body}\n}',
         'for': 'for ${1:condition} {\n${body}\n}',
@@ -46,6 +52,7 @@ const GO = {
 
 const PYTHON = {
     invertIf: false,
+    closingBrace: 'expression',   // braces are only dict and set literals
     surround: {
         'if': 'if ${1:condition}:\n${body}',
         'while': 'while ${1:condition}:\n${body}',
@@ -55,9 +62,9 @@ const PYTHON = {
     },
 };
 
-const NONE = { invertIf: false, surround: {} };
+const NONE = { invertIf: false, closingBrace: 'controlFlow', surround: {} };
 
-/** @type {Record<string, {invertIf: boolean, surround: Record<string, string>}>} */
+/** @type {Record<string, {invertIf: boolean, closingBrace: string, surround: Record<string, string>}>} */
 const LANGUAGES = {
     java: JAVA,
     javascript: JAVASCRIPT,

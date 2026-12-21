@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- After `;`, or after a `}` that can't be followed by a member, the commands come first, as after `..`: the language server's suggestions there are everything in scope. In Java this follows the grammar: only an anonymous class or an array creation can be followed by a member, so after any other block (a statement, method, lambda or initializer) the commands come first. In other languages, after the `}` of `if`, `for`, `try` and similar.
+
 ## 0.0.4
 
 - `}.` after a condition that spans several lines (`if (` … `) {`) acts on the whole statement, not just its last line.

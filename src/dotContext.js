@@ -1,5 +1,6 @@
 'use strict';
 const vscode = require('vscode');
+const { canBeMemberAccess } = require('./memberAccess');
 
 /**
  * Everything about one dot: the document, what was typed and the code it was typed after.
@@ -23,40 +24,45 @@ class DotContext {
         this.target = target;
     }
 
-    /** '..' was typed: the commands go on top of the list instead of below the other suggestions. */
-    get isCommandsOnly() {
-        return this.dotCount === 2;
+    /**
+     * The commands go on top of the list instead of below the other suggestions: after '..', and
+     * after a dot that can't be member access (see memberAccess.js), where the language server's
+     * suggestions are everything in scope.
+     */
+    get commandsFirst() {
+        if (this.dotCount === 2) return true;
+        return this.dotCount === 1 && !canBeMemberAccess(this.doc.getText(this.target.range), this.languageId);
     }
 
     /**
      * What a suggestion replaces, which is also the text VS Code filters and ranks it by.
-     * After '.': only the letters after the dot, so the commands rank like any other suggestion.
-     * After '..': the dots too. Other extensions' suggestions can't be hidden, but matching the
-     * dots ranks the commands above all of them.
+     * Normally only the letters after the dot, so the commands rank like any other suggestion.
+     * With the commands first, the dot(s) too: other extensions' suggestions can't be hidden, but
+     * matching the dots ranks the commands above all of them.
      */
     get replaceRange() {
-        const start = this.isCommandsOnly ? this.dot : this.dot.translate(0, this.dotCount);
+        const start = this.commandsFirst ? this.dot : this.dot.translate(0, this.dotCount);
         return new vscode.Range(start, this.dot.translate(0, this.typedLength));
     }
 
     /** Prefix of a suggestion's filter text, matching the typed text its range starts with. */
     get filterPrefix() {
-        return this.isCommandsOnly ? '..' : '';
+        return this.commandsFirst ? '.'.repeat(this.dotCount) : '';
     }
 
     /** Edits that remove the dot when a command is accepted, if the replaced range doesn't cover it. */
     get removeDotEdits() {
-        if (this.isCommandsOnly) return [];
+        if (this.commandsFirst) return [];
         return [vscode.TextEdit.delete(new vscode.Range(this.dot, this.dot.translate(0, this.dotCount)))];
     }
 
     /**
      * After '.', commands are snippet suggestions: with "editor.snippetSuggestions": "bottom",
-     * VS Code keeps them below the ordinary suggestions even while filtering. After '..' they must
-     * not be snippets, or that same setting would push them down.
+     * VS Code keeps them below the ordinary suggestions even while filtering. With the commands
+     * first they must not be snippets, or that same setting would push them down.
      */
     get itemKind() {
-        return this.isCommandsOnly ? vscode.CompletionItemKind.Event : vscode.CompletionItemKind.Snippet;
+        return this.commandsFirst ? vscode.CompletionItemKind.Event : vscode.CompletionItemKind.Snippet;
     }
 
     /** The document's text as it will be once the typed dot(s) and filter are gone. */

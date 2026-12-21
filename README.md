@@ -2,7 +2,7 @@
 
 Code actions alongside completions, inspired by JetBrains.
 
-Like IntelliJ's command completion: type `.` after some code, and the completion list also offers what you can do with that code. That's the quick fixes and refactorings ⌘. would offer right there, plus commands of dotcmd's own. They're grouped under a **Commands** heading below the regular suggestions, with fixes for errors and warnings first. Type `..` instead to put them on top. Pick one and the dots disappear as it runs.
+Like IntelliJ's command completion: type `.` after some code, and the completion list also offers what you can do with that code. That's the quick fixes and refactorings ⌘. would offer right there, plus commands of dotcmd's own. They're grouped under a **Commands** heading below the regular suggestions, with fixes for errors and warnings first. Type `..` instead to put them on top. After `;`, or after a `}` that closes a statement, method or lambda rather than an expression, they're on top anyway, since a dot there can't be member access. Pick one and the dots disappear as it runs.
 
 dotcmd's own commands are also added to VS Code's ⌘. menu (Ctrl+. on Windows and Linux).
 

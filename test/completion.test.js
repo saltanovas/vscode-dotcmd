@@ -123,7 +123,7 @@ test('the heading stays while filtering if a command matches', async () => {
     const block = 'class C {\n  void f() {\n    if (a) {\n      b();\n    }.con\n  }\n}';
     const matching = await setUp(block, new Position(4, 9)).list();
     assert.strictEqual(labels(matching)[0], 'Commands');
-    assert.strictEqual(matching.items[0].filterText, 'con');
+    assert.strictEqual(matching.items[0].filterText, '.con');   // after `}` the dot is matched too
     const none = await setUp(block.replace('.con', '.zzq'), new Position(4, 9)).list();
     assert.ok(!labels(none).includes('Commands'));
 });
@@ -210,4 +210,33 @@ test('what ⌘. offers is asked again when the errors change (e.g. right after a
     const result = await provider.provideCompletionItems(after, new Position(0, 24), token);
     assert.ok(find(result, "Import 'List' (java.util)"));
     registration.dispose();
+});
+
+test("after } or ; the commands come first, as after '..': the dot can't be member access there", async () => {
+    const block = 'class C {\n  void f() {\n    if (a) {\n      b();\n    }.\n  }\n}';
+    const result = await setUp(block, new Position(4, 6)).list();
+    const [heading, first] = result.items;
+    assert.strictEqual(heading.label.label, 'Commands');
+    assert.strictEqual(first.kind, vscode.CompletionItemKind.Event);
+    assert.deepStrictEqual(rangeOf(first.range), [4, 5, 4, 6]);
+    assert.ok(first.filterText.startsWith('.') && !first.filterText.startsWith('..'));
+    assert.deepStrictEqual(first.additionalTextEdits, []);
+
+    // after a name the dot is member access: commands stay below the members
+    const name = await setUp().list();
+    assert.strictEqual(name.items[1].kind, vscode.CompletionItemKind.Snippet);
+});
+
+test('after the } of an expression (anonymous class, initializer, literal) the members come first', async () => {
+    const cases = [
+        ['    new Runnable() {\n        public void run() {}\n    }.', new Position(2, 6), 'java'],
+        ['    int n = new int[] {1, 2}.', new Position(0, 29), 'java'],
+        ['    p := Point{1, 2}.', new Position(0, 21), 'go'],
+    ];
+    for (const [text, cursor, languageId] of cases) {
+        const result = await setUp(text, cursor, languageId).list();
+        const commands = result.items.filter(item => item.label.label !== 'Commands');
+        assert.ok(commands.length, text);
+        assert.ok(commands.every(item => item.kind === vscode.CompletionItemKind.Snippet), text);
+    }
 });

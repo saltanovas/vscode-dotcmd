@@ -111,7 +111,7 @@ function headingItem(ctx) {
 
 /**
  * The title as shown: "Generate Getters..." → "Generate Getters…". VS Code highlights the typed
- * text in the label, so after '..' the dots of "..." would light up.
+ * text in the label, so with the commands first (the dots are matched too) the dots of "..." would light up.
  */
 function displayTitle(title) {
     return title.replace(/\.{2,}/g, '…');
