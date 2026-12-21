@@ -110,6 +110,12 @@
         "command": "dotcmd.acceptAndDot",
         "key": "ctrl+.",
         "when": "suggestWidgetVisible && textInputFocus"
+      },
+      {
+        "command": "dotcmd.quickFix",
+        "key": "ctrl+.",
+        "mac": "cmd+.",
+        "when": "suggestWidgetVisible && textInputFocus && dotcmd.listed"
       }
     ]
   },

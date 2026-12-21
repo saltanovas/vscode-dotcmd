@@ -29,6 +29,7 @@ function activate(context) {
         // the heading row does nothing when accepted
         vscode.commands.registerCommand(COMMANDS.heading, () => undefined),
         vscode.commands.registerCommand(COMMANDS.acceptAndDot, acceptAndTypeDot),
+        vscode.commands.registerCommand(COMMANDS.quickFix, () => contextActionsFromList(focus)),
         vscode.commands.registerCommand(COMMANDS.escape, async () => {
             focus.clear('escape');
             await vscode.commands.executeCommand('hideSuggestWidget');
@@ -68,10 +69,28 @@ async function runCommand(command, focus) {
     await command.run(editor);
 }
 
+/**
+ * ⌘. while dotcmd's list is open: remove the dot(s) and the letters typed after them (a search in the
+ * list), then open VS Code's ⌘. menu there. Its actions then apply to the code without the dot: an
+ * import would otherwise leave it, and some fixes only exist without it. ⌘Z brings the text back.
+ * (Esc can't: VS Code's own Esc for the menu takes precedence over extensions' keys.)
+ */
+async function contextActionsFromList(focus) {
+    const editor = focus.editor;
+    const ctx = focus.commands[0]?.ctx;
+    focus.clear('⌘.');
+    await vscode.commands.executeCommand('hideSuggestWidget');
+    if (editor && ctx && editor.document === ctx.doc) {
+        await editor.edit(builder => builder.delete(new vscode.Range(ctx.dot, ctx.dot.translate(0, ctx.typedLength))));
+        editor.selection = new vscode.Selection(ctx.dot, ctx.dot);
+    }
+    await vscode.commands.executeCommand('editor.action.quickFix');
+}
+
 /** IntelliJ's ⌃. : accept the selected suggestion and type a dot after it. */
 async function acceptAndTypeDot() {
     await vscode.commands.executeCommand('acceptSelectedSuggestion');
     await vscode.commands.executeCommand('type', { text: '.' });
 }
 
-module.exports = { activate };
+module.exports = { activate, contextActionsFromList };

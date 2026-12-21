@@ -20,7 +20,7 @@ After a name like `order..`, you can rename it, find its usages, go to its decla
 
 In the ⌘. menu, the commands act on the selection or, without one, on the name under the cursor and the statement on the cursor's line (on a `}` line, the statement that block belongs to). dotcmd leaves out anything the menu already has, such as a *Surround with try/catch* from your language server or *Organize imports*. They only appear when you open the menu, so they don't add lightbulbs.
 
-As you move through the commands, dotcmd highlights the code each one will act on. Many commands also show a preview of the result in the suggestion details (Ctrl+Space). Use Ctrl+. to accept a suggestion and immediately type another dot.
+As you move through the commands, dotcmd highlights the code each one will act on. Many commands also show a preview of the result in the suggestion details (Ctrl+Space). Use Ctrl+. to accept a suggestion and immediately type another dot (on macOS). Press ⌘. (Ctrl+. on Windows and Linux) while the list is open to remove the dot and what you typed after it, and open VS Code's ⌘. menu right there, so its fixes apply to the code without the dot. ⌘Z brings the text back.
 
 It works with Java, JavaScript, TypeScript (including JSX and TSX), Go and Python. The available commands depend on the language and context.
 

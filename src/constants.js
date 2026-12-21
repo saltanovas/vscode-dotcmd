@@ -9,6 +9,7 @@ const COMMANDS = Object.freeze({
     run: 'dotcmd.run',
     heading: 'dotcmd.heading',
     acceptAndDot: 'dotcmd.acceptAndDot',
+    quickFix: 'dotcmd.quickFix',
     escape: 'dotcmd.escape',
     next: 'dotcmd.next',
     prev: 'dotcmd.prev',
