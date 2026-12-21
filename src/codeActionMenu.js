@@ -27,6 +27,12 @@ const ALREADY_IN_MENU = new Set([
     'Optimize imports',   // the language server's "Organize imports", under Source Actions
 ]);
 
+/** Words under the cursor that aren't names: no Rename or Find usages for `if`. */
+const KEYWORDS = new Set(('if else for while do switch case default try catch finally return throw new this super '
+    + 'class interface enum record extends implements import package public private protected static final abstract '
+    + 'void var let const function async await yield typeof instanceof in of break continue synchronized func go select '
+    + 'def elif lambda with pass raise from as').split(' '));
+
 /** Keywords that continue a statement after its block closes: `} else {`, `} catch (e) {`… */
 const CONTINUATION = /^\s*(else|catch|finally)\b/;
 
@@ -61,7 +67,8 @@ async function titlesInMenu(doc, range) {
 function commandsAtCursor(doc, cursor, offered) {
     const commands = [];
     const word = doc.getWordRangeAtPosition(cursor);
-    const nameTarget = word && findTarget(doc, word.end);
+    const isName = word && !KEYWORDS.has(doc.getText(word));
+    const nameTarget = isName && findTarget(doc, word.end);
     if (nameTarget?.name) {
         commands.push(...editorCommands(contextFor(doc, word.end, nameTarget), offered, ['name']));
     }

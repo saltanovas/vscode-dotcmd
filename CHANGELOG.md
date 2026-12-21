@@ -1,8 +1,9 @@
 # Changelog
 
-## Unreleased
+## 0.0.5
 
 - After `;`, or after a `}` that can't be followed by a member, the commands come first, as after `..`: the language server's suggestions there are everything in scope. In Java this follows the grammar: only an anonymous class or an array creation can be followed by a member, so after any other block (a statement, method, lambda or initializer) the commands come first. In other languages, after the `}` of `if`, `for`, `try` and similar.
+- ⌘. on a keyword such as `if` no longer offers Rename or Find usages for it.
 
 ## 0.0.4
 

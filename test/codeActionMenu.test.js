@@ -87,3 +87,9 @@ test('a condition spanning lines', async () => {
         assert.ok(titles.includes("Invert 'if' condition"), `line ${line}`);
     }
 });
+
+test('a keyword under the cursor is not a name: no Rename for `if`', async () => {
+    const { titles } = await menuAt(at(2, 9));
+    assert.ok(!titles.includes('Rename…'));
+    assert.ok(titles.includes("Invert 'if' condition"));
+});
