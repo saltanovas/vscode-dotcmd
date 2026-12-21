@@ -2,7 +2,9 @@
 
 Code actions alongside completions, inspired by JetBrains.
 
-When you type `.` in VS Code, you get completion suggestions. dotcmd adds commands for the code before the dot to that same list. Type `.` to see them alongside regular suggestions, or `..` to bring them to the top. Pick a command and the dots disappear as it runs. The same commands are also in VS Code's ⌘. menu (Ctrl+. on Windows and Linux), next to your language server's quick fixes.
+Like IntelliJ's command completion: type `.` after some code, and the completion list also offers what you can do with that code. That's the quick fixes and refactorings ⌘. would offer right there, plus commands of dotcmd's own. They're grouped under a **Commands** heading below the regular suggestions, with fixes for errors and warnings first. Type `..` instead to put them on top. Pick one and the dots disappear as it runs.
+
+dotcmd's own commands are also added to VS Code's ⌘. menu (Ctrl+. on Windows and Linux).
 
 ## What you can do
 
@@ -14,11 +16,11 @@ if (order.isEmpty()) {
 }..
 ```
 
-The list might offer to invert the condition, extract a method, reformat the block, comment it out or surround it with a `try / catch / finally`. Quick fixes and refactorings come from your language server, with fixes for errors and warnings first. The fixes ⌘. offers right where you type the dot, such as "Import 'Path'", are listed too.
+The list might offer to invert the condition, extract a method, reformat the block, comment it out or surround it with a `try / catch / finally`. Quick fixes and refactorings come from your language server: the same ones ⌘. offers at that spot, such as "Import 'Path'", even though the dot you typed changes the code.
 
 After a name like `order..`, you can rename it, find its usages, go to its declaration or view its documentation. Keep typing to filter: `.fmt` for reformatting, `.wrap` for surrounding code, or `.log` for a logpoint.
 
-In the ⌘. menu, the commands act on the selection or, without one, on the name under the cursor and the statement on the cursor's line (on a `}` line, the statement that block belongs to). dotcmd leaves out anything the menu already has, such as a *Surround with try/catch* from your language server or *Organize imports*. They only appear when you open the menu, so they don't add lightbulbs.
+In the ⌘. menu, dotcmd's commands act on the selection or, without one, on the name under the cursor and the statement on the cursor's line (on a `}` line, the statement that block belongs to). dotcmd leaves out anything the menu already has, such as a *Surround with try/catch* from your language server or *Organize imports*. They only appear when you open the menu, so they don't add lightbulbs.
 
 As you move through the commands, dotcmd highlights the code each one will act on. Many commands also show a preview of the result in the suggestion details (Ctrl+Space). Use Ctrl+. to accept a suggestion and immediately type another dot (on macOS). Press ⌘. (Ctrl+. on Windows and Linux) while the list is open to remove the dot and what you typed after it, and open VS Code's ⌘. menu right there, so its fixes apply to the code without the dot. ⌘Z brings the text back.
 
