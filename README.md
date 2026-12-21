@@ -88,6 +88,7 @@ How the code is organized:
 | `src/preview.js` | Previews shown in the details pane |
 | `src/languages.js` | Per-language data: surround templates, invert-if support |
 | `src/constants.js`, `src/settings.js` | IDs shared with `package.json`, tunables, settings |
+| `images/` | Extension icon |
 
 To add a command, create a `DotCommand` (title, group, highlight, optional preview, run) in one of
 the files in `src/commands/`, or a new file there, and add it in `collectCommands` in `completion.js`.

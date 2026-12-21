@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.0.3
+
+- Add the new dotcmd extension icon.
+- Correct the extension version used in the VSIX package.
+
+## 0.0.2
+
+- Add the `try / catch / finally` surround template for Java, JavaScript and TypeScript.
+
 ## 0.0.1
 
 First release.

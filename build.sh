@@ -88,7 +88,7 @@ trap 'rm -rf "$STAGE"' EXIT
 mkdir -p "$STAGE/extension" dist
 cp package.json README.md CHANGELOG.md "$STAGE/extension/"
 cp LICENSE "$STAGE/extension/LICENSE.txt"
-cp -R src "$STAGE/extension/"
+cp -R src images "$STAGE/extension/"
 
 cat >"$STAGE/[Content_Types].xml" <<'XML'
 <?xml version="1.0" encoding="utf-8"?>
@@ -96,6 +96,7 @@ cat >"$STAGE/[Content_Types].xml" <<'XML'
   <Default Extension=".json" ContentType="application/json"/>
   <Default Extension=".js" ContentType="application/javascript"/>
   <Default Extension=".md" ContentType="text/markdown"/>
+  <Default Extension=".png" ContentType="image/png"/>
   <Default Extension=".txt" ContentType="text/plain"/>
   <Default Extension=".vsixmanifest" ContentType="text/xml"/>
 </Types>
@@ -111,6 +112,7 @@ cat >"$STAGE/extension.vsixmanifest" <<XML
     <Tags></Tags>
     <Categories>Other</Categories>
     <GalleryFlags>Public</GalleryFlags>
+    <Icon>extension/images/icon.png</Icon>
     <License>extension/LICENSE.txt</License>
     <Properties>
       <Property Id="Microsoft.VisualStudio.Code.Engine" Value="${ENGINE}" />
@@ -128,6 +130,7 @@ cat >"$STAGE/extension.vsixmanifest" <<XML
   <Assets>
     <Asset Type="Microsoft.VisualStudio.Code.Manifest" Path="extension/package.json" Addressable="true" />
     <Asset Type="Microsoft.VisualStudio.Services.Content.Details" Path="extension/README.md" Addressable="true" />
+    <Asset Type="Microsoft.VisualStudio.Services.Icons.Default" Path="extension/images/icon.png" Addressable="true" />
     <Asset Type="Microsoft.VisualStudio.Services.Content.Changelog" Path="extension/CHANGELOG.md" Addressable="true" />
     <Asset Type="Microsoft.VisualStudio.Services.Content.License" Path="extension/LICENSE.txt" Addressable="true" />
   </Assets>
