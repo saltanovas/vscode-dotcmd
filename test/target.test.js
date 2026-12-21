@@ -42,3 +42,10 @@ test('number literals, spread and continued chains are left alone', () => {
     assert.strictEqual(targetAt('f(...', 0, 5).typed, undefined);
     assert.strictEqual(targetAt('foo()\n    .', 1, 5).target, undefined);
 });
+
+test('a block whose condition spans lines starts at the if', () => {
+    const text = 'class C {\n  void f() {\n    if (\n      a\n      && b\n    ) {\n      go();\n    }.\n  }\n}';
+    const { target } = targetAt(text, 7, 6);
+    assert.deepStrictEqual(rangeOf(target.range), [2, 4, 7, 5]);
+    assert.strictEqual(target.isStatement, true);
+});

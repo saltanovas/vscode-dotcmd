@@ -87,10 +87,20 @@ function blockStatementStart(doc, text, close) {
     for (;;) {
         const open = matchBackward(text, close);
         if (open < 0) return -1;
-        const start = lineIndentStart(doc, open);
+        const start = headerStart(doc, text, lineIndentStart(doc, open));
         if (text[start] === '}' && start < open) close = start;
         else return start;
     }
+}
+
+/** A line starting with `)` ends a condition spanning lines (`if (\n a\n) {`): its start is where `(` is. */
+function headerStart(doc, text, start) {
+    while (text[start] === ')') {
+        const open = matchBackward(text, start);
+        if (open < 0) return start;
+        start = lineIndentStart(doc, open);
+    }
+    return start;
 }
 
 /** Start offset of a call/field chain ending at `end` (exclusive), e.g. `a.b(c).d`. */

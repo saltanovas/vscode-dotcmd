@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- `}.` after a condition that spans several lines (`if (` … `) {`) acts on the whole statement, not just its last line.
+
 ## 0.0.3
 
 - Add the new dotcmd extension icon.
