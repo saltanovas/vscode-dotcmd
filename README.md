@@ -26,6 +26,8 @@ As you move through the commands, dotcmd highlights the code each one will act o
 
 It works with Java, JavaScript, TypeScript (including JSX and TSX), Go and Python. The available commands depend on the language and context.
 
+What may come next is in the [roadmap](ROADMAP.md).
+
 ## Install
 
 Download the latest `.vsix` from [Releases](https://github.com/saltanovas/vscode-dotcmd/releases/latest) and run **Extensions: Install from VSIX…** in VS Code. Requires VS Code 1.105 or later.
