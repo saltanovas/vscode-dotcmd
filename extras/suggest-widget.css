@@ -1,0 +1,87 @@
+/*
+ * Optional styling for dotcmd in the suggest widget, IntelliJ style:
+ *  - grey bulb for commands, red bulb for fixes of errors and warnings,
+ *  - a separator line and a "Commands" heading above the group.
+ *
+ * VS Code has no API for this, so it is CSS injected into VS Code's UI, for example with the
+ * "Custom CSS and JS Loader" extension (be5invis.vscode-custom-css):
+ *   "vscode_custom_css.imports": ["file:///path/to/suggest-widget.css"]
+ * then run "Reload Custom CSS and JS".
+ *
+ * The extension marks its rows with invisible characters in the label, which show up in the
+ * row's aria-label: U+2062 heading, U+2063 command, U+2064 fix (see src/constants.js).
+ *
+ * Bulb icons: JetBrains intellij-community, platform/icons/src/expui/codeInsight/
+ * (intentionBulbGrey_dark.svg, quickfixBulb_dark.svg), Apache License 2.0.
+ */
+
+/* ── dotcmd (saltanovas.dotcmd): commands show IntelliJ's grey bulb, regular weight ──
+   Icon: JetBrains intellij-community expui/codeInsight/intentionBulbGrey_dark.svg, Apache 2.0. */
+.monaco-editor .suggest-widget .monaco-list .monaco-list-row[aria-label*="\2063"] .suggest-icon::before {
+    content: "" !important; display: inline-block !important; width: 16px !important; height: 16px !important; vertical-align: middle;
+    background: url("data:image/svg+xml,%3Csvg width='16' height='16' viewBox='0 0 16 16' fill='none' xmlns='http://www.w3.org/2000/svg'%3E %3Crect x='5.70142' y='12' width='4.6' height='1' fill='%23CED0D6'/%3E %3Cpath d='M6 14H10V14C10 14.5523 9.55228 15 9 15H7C6.44772 15 6 14.5523 6 14V14Z' fill='%23CED0D6'/%3E %3Cpath fill-rule='evenodd' clip-rule='evenodd' d='M9.96499 8.57574L10.2718 8.34643C11.2014 7.65181 11.8 6.54594 11.8 5.3C11.8 3.20132 10.0986 1.5 7.99995 1.5C5.90127 1.5 4.19995 3.20132 4.19995 5.3C4.19995 6.54593 4.79852 7.65179 5.72804 8.34641L6.03489 8.57572L6.31974 9.99999H9.68013L9.96499 8.57574ZM10.4999 11H5.49994L5.12943 9.14746C3.95817 8.27218 3.19995 6.87464 3.19995 5.3C3.19995 2.64903 5.34898 0.5 7.99995 0.5C10.6509 0.5 12.8 2.64903 12.8 5.3C12.8 6.87465 12.0417 8.27221 10.8704 9.14748L10.4999 11Z' fill='%23CED0D6'/%3E %3C/svg%3E") center / 16px 16px no-repeat !important;
+}
+.monaco-editor .suggest-widget .monaco-list .monaco-list-row[aria-label*="\2063"] > .contents > .main > .left .label-name {
+    font-weight: normal !important;
+}
+
+/* ── dotcmd: fixes for errors and warnings show IntelliJ's red quick-fix bulb ──
+   Icon: JetBrains intellij-community expui/codeInsight/quickfixBulb_dark.svg, Apache 2.0. */
+.monaco-editor .suggest-widget .monaco-list .monaco-list-row[aria-label*="\2064"] .suggest-icon::before {
+    content: "" !important; display: inline-block !important; width: 16px !important; height: 16px !important; vertical-align: middle;
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 16 16' fill='none'%3E%3Crect x='5.70142' y='12' width='4.6' height='1' fill='%23CED0D6'/%3E %3Cpath d='M6 14H10C10 14.5523 9.55228 15 9 15H7C6.44772 15 6 14.5523 6 14Z' fill='%23CED0D6'/%3E %3Cpath fill-rule='evenodd' clip-rule='evenodd' d='M10.8704 9.14748C12.0417 8.27221 12.8 6.87465 12.8 5.3C12.8 2.64903 10.6509 0.5 7.99995 0.5C5.34898 0.5 3.19995 2.64903 3.19995 5.3C3.19995 6.87464 3.95817 8.27218 5.12943 9.14746L5.49994 11H10.4999L10.8704 9.14748ZM8 2.00002C8.49706 2.00002 8.9 2.40297 8.9 2.90002V5.40002C8.9 5.89708 8.49706 6.30002 8 6.30002C7.50294 6.30002 7.1 5.89708 7.1 5.40002L7.1 2.90002C7.1 2.40297 7.50294 2.00002 8 2.00002ZM7.9999 9.2C8.60742 9.2 9.0999 8.70751 9.0999 8.1C9.0999 7.49249 8.60742 7 7.9999 7C7.39239 7 6.8999 7.49249 6.8999 8.1C6.8999 8.70751 7.39239 9.2 7.9999 9.2Z' fill='%23DB5C5C'/%3E%3C/svg%3E") center / 16px 16px no-repeat !important;
+}
+.monaco-editor .suggest-widget .monaco-list .monaco-list-row[aria-label*="\2064"] > .contents > .main > .left .label-name {
+    font-weight: normal !important;
+}
+
+/* ── Commands as their own group: a separator line above the heading (or the first command), like IntelliJ.
+   dotcmd marks its rows with invisible characters in the label: U+2062 heading, U+2063 command, U+2064 fix. ── */
+.monaco-editor .suggest-widget .monaco-list .monaco-list-row:not([aria-label*="\2062"], [aria-label*="\2063"], [aria-label*="\2064"]) + .monaco-list-row:is([aria-label*="\2062"], [aria-label*="\2063"], [aria-label*="\2064"])::after {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 6px;
+    right: 6px;
+    border-top: 1px solid #4e5157;
+    pointer-events: none;
+}
+/* ── After '..' the group is on top: a separator line below it, above the other suggestions ── */
+.monaco-editor .suggest-widget .monaco-list .monaco-list-row:is([aria-label*="\2062"], [aria-label*="\2063"], [aria-label*="\2064"]) + .monaco-list-row:not([aria-label*="\2062"], [aria-label*="\2063"], [aria-label*="\2064"])::after {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 6px;
+    right: 6px;
+    border-top: 1px solid #4e5157;
+    pointer-events: none;
+}
+
+/* ── dotcmd: the "Commands" heading row (IntelliJ's group title: UI font, semi-bold, small, grey,
+   starting where the icons start). The extension steps over it with the arrow keys. ── */
+.monaco-editor .suggest-widget .monaco-list .monaco-list-row[aria-label*="\2062"] .suggest-icon,
+.monaco-editor .suggest-widget .monaco-list .monaco-list-row[aria-label*="\2062"] .right {
+    display: none !important;
+}
+.monaco-editor .suggest-widget .monaco-list .monaco-list-row[aria-label*="\2062"] .label-name {
+    font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", sans-serif !important;
+    font-weight: 700 !important;
+    font-size: 12.5px !important;
+    letter-spacing: 0.1px;
+    color: #8b8e94 !important;
+    -webkit-text-stroke: 0 !important;
+}
+.monaco-editor .suggest-widget .monaco-list .monaco-list-row[aria-label*="\2062"] .label-name .highlight {
+    color: inherit !important;
+    font-weight: inherit !important;
+}
+.monaco-editor .suggest-widget .monaco-list .monaco-list-row[aria-label*="\2062"] > .contents > .main > .left {
+    padding-left: 2px;   /* text starts at the icons' left edge */
+    padding-top: 1px;
+}
+.monaco-editor .suggest-widget .monaco-list .monaco-list-row.focused[aria-label*="\2062"]::before {
+    display: none !important;
+}
+.monaco-editor .suggest-widget .monaco-list .monaco-list-row[aria-label*="\2062"] {
+    cursor: default !important;
+}

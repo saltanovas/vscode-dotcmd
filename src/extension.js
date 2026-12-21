@@ -1,0 +1,66 @@
+'use strict';
+// dotcmd — IntelliJ-style command completion for VS Code.
+// Typing '.' right after some code adds that code's code actions and a few editor commands to the
+// completion list; '..' lists only those. Choosing one removes the dot and runs it.
+const vscode = require('vscode');
+const { COMMANDS, OUTPUT_CHANNEL_NAME, SETTINGS_SECTION } = require('./constants');
+const { readSettings } = require('./settings');
+const { FocusTracker } = require('./focus');
+const { CommandCompletionProvider } = require('./completion');
+const { registerNavigation } = require('./navigation');
+
+/** @param {vscode.ExtensionContext} context */
+function activate(context) {
+    // Output → dotcmd, with the log level set to Trace, shows what the focus tracking sees.
+    const log = vscode.window.createOutputChannel(OUTPUT_CHANNEL_NAME, { log: true });
+    const focus = new FocusTracker(log);
+    const provider = new CommandCompletionProvider(focus, log);
+
+    context.subscriptions.push(
+        log,
+        focus,
+        registerProviderForConfiguredLanguages(provider),
+        ...registerNavigation(focus),
+        vscode.commands.registerCommand(COMMANDS.run, (command) => runCommand(command, focus)),
+        // the heading row does nothing when accepted
+        vscode.commands.registerCommand(COMMANDS.heading, () => undefined),
+        vscode.commands.registerCommand(COMMANDS.acceptAndDot, acceptAndTypeDot),
+        vscode.commands.registerCommand(COMMANDS.escape, async () => {
+            focus.clear('escape');
+            await vscode.commands.executeCommand('hideSuggestWidget');
+        }),
+        vscode.window.onDidChangeTextEditorSelection(event => {
+            if (event.textEditor === focus.editor && !focus.isOwnCursorChange(event)) focus.clear('cursor moved');
+        }),
+        vscode.window.onDidChangeActiveTextEditor(() => focus.clear('editor changed')),
+    );
+}
+
+/** Registers the provider for the languages in the settings, again whenever they change. */
+function registerProviderForConfiguredLanguages(provider) {
+    const register = () => vscode.languages.registerCompletionItemProvider(
+        readSettings().languages.map(language => ({ language })), provider, '.');
+    let registration = register();
+    const listener = vscode.workspace.onDidChangeConfiguration(event => {
+        if (!event.affectsConfiguration(`${SETTINGS_SECTION}.languages`)) return;
+        registration.dispose();
+        registration = register();
+    });
+    return { dispose: () => { listener.dispose(); registration.dispose(); } };
+}
+
+/** @param {import('./commands/dotCommand').DotCommand} command */
+async function runCommand(command, focus) {
+    focus.clear('command chosen');
+    const editor = vscode.window.activeTextEditor;
+    if (editor?.document.uri.toString() !== command.ctx.uri.toString()) return;
+    await command.run(editor);
+}
+
+/** IntelliJ's ⌃. : accept the selected suggestion and type a dot after it. */
+async function acceptAndTypeDot() {
+    await vscode.commands.executeCommand('acceptSelectedSuggestion');
+    await vscode.commands.executeCommand('type', { text: '.' });
+}
+
+module.exports = { activate };

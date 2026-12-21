@@ -1,0 +1,13 @@
+# Changelog
+
+## 0.0.1
+
+First release.
+
+- Typing `.` after code adds its commands to the completion list; `..` puts them first.
+- Code actions from the language server (fixes for errors and warnings first), *Invert 'if' condition*,
+  editor commands, *Surround with* templates, and name commands (rename, usages, declaration,
+  implementation, documentation, hierarchies, copy reference).
+- Preview of the result in the details pane; the code a command acts on is highlighted.
+- A "Commands" heading over the group; ⌃. accepts a suggestion and types a dot.
+- Optional IntelliJ look: `extras/suggest-widget.css`.

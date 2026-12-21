@@ -1,0 +1,123 @@
+{
+  "name": "dotcmd",
+  "displayName": "dotcmd",
+  "description": "IntelliJ-style command completion: type '.' after code for its code actions and editor commands in the completion list, or '..' to put them first.",
+  "version": "0.0.1",
+  "publisher": "saltanovas",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/saltanovas/vscode-dotcmd.git"
+  },
+  "engines": {
+    "vscode": "^1.105.0"
+  },
+  "categories": [
+    "Other"
+  ],
+  "keywords": [
+    "intellij",
+    "completion",
+    "postfix",
+    "code actions",
+    "refactoring"
+  ],
+  "main": "./src/extension.js",
+  "activationEvents": [
+    "onStartupFinished"
+  ],
+  "contributes": {
+    "configuration": {
+      "title": "dotcmd",
+      "properties": {
+        "dotcmd.languages": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "default": [
+            "java",
+            "javascript",
+            "typescript",
+            "javascriptreact",
+            "typescriptreact",
+            "go",
+            "python"
+          ],
+          "description": "Language IDs where typing '.' offers commands."
+        },
+        "dotcmd.highlightTarget": {
+          "type": "boolean",
+          "default": true,
+          "description": "Highlight the code the focused command will act on."
+        },
+        "dotcmd.showHeading": {
+          "type": "boolean",
+          "default": true,
+          "description": "Show a \"Commands\" heading above the commands. Its look comes from the optional stylesheet (see the README)."
+        }
+      }
+    },
+    "colors": [
+      {
+        "id": "dotcmd.targetBackground",
+        "description": "Background of the code a dot command will act on.",
+        "defaults": {
+          "dark": "#285127",
+          "light": "#c9e7c4",
+          "highContrast": "#285127"
+        }
+      }
+    ],
+    "keybindings": [
+      {
+        "command": "dotcmd.escape",
+        "key": "escape",
+        "when": "suggestWidgetVisible && textInputFocus && dotcmd.listed"
+      },
+      {
+        "command": "dotcmd.next",
+        "key": "down",
+        "when": "suggestWidgetVisible && textInputFocus && dotcmd.listed"
+      },
+      {
+        "command": "dotcmd.next",
+        "key": "ctrl+n",
+        "when": "suggestWidgetVisible && textInputFocus && dotcmd.listed"
+      },
+      {
+        "command": "dotcmd.prev",
+        "key": "up",
+        "when": "suggestWidgetVisible && textInputFocus && dotcmd.listed"
+      },
+      {
+        "command": "dotcmd.prev",
+        "key": "ctrl+p",
+        "when": "suggestWidgetVisible && textInputFocus && dotcmd.listed"
+      },
+      {
+        "command": "dotcmd.pageNext",
+        "key": "pagedown",
+        "when": "suggestWidgetVisible && textInputFocus && dotcmd.listed"
+      },
+      {
+        "command": "dotcmd.pagePrev",
+        "key": "pageup",
+        "when": "suggestWidgetVisible && textInputFocus && dotcmd.listed"
+      },
+      {
+        "command": "dotcmd.acceptAndDot",
+        "key": "ctrl+.",
+        "when": "suggestWidgetVisible && textInputFocus"
+      }
+    ]
+  },
+  "scripts": {
+    "test": "node --require ./test/setup.js --test \"test/*.test.js\"",
+    "build": "bash build.sh",
+    "install:vscode": "bash install.sh"
+  },
+  "devDependencies": {
+    "@types/vscode": "^1.105.0"
+  }
+}
