@@ -66,12 +66,12 @@ If the code isn't highlighted, open **Output → dotcmd** and set the log level 
 ## Contributing
 
 ```sh
-npm test      # run the tests
-./build.sh    # build dist/dotcmd-<version>.vsix
-./install.sh  # build and install into VS Code
+make install  # build and install into VS Code
+make build    # build dist/dotcmd-<version>.vsix
+make test     # run the tests
 ```
 
-Press F5 to run dotcmd in a development window. `npm install` adds VS Code type definitions for IntelliSense while developing.
+These need Node.js and VS Code's `code` command on your PATH. Without Make, run `npm install`, then `npm run install:vscode`, `npm run package` or `npm test`. Press F5 to run dotcmd in a development window. `npm install` adds VS Code type definitions for IntelliSense while developing.
 
 <details>
 <summary><strong>How the code is organized</strong></summary>
