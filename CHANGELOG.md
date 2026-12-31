@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- The optional stylesheet has a slightly smaller, lighter **Commands** heading, and is shorter: it now uses nested CSS.
+
 ## 0.0.5
 
 - After `;`, or after a `}` that can't be followed by a member, the commands come first, as after `..`: the language server's suggestions there are everything in scope. In Java this follows the grammar: only an anonymous class or an array creation can be followed by a member, so after any other block (a statement, method, lambda or initializer) the commands come first. In other languages, after the `}` of `if`, `for`, `try` and similar.
