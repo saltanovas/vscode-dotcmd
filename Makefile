@@ -1,5 +1,5 @@
 .DEFAULT_GOAL := help
-.PHONY: help install build test
+.PHONY: help install build test format
 
 help: ## Show the available commands
 	@awk -F ':.*## ' '/^[a-z]+:.*## / { printf "make %-9s %s\n", $$1, $$2 }' $(MAKEFILE_LIST)
@@ -13,6 +13,9 @@ build: node_modules/.package-lock.json ## Build the .vsix into dist/ without ins
 
 test: node_modules/.package-lock.json ## Run all tests
 	npm test
+
+format: node_modules/.package-lock.json ## Format all files with Prettier
+	npx prettier --write .
 
 # Installs dependencies only when they have changed.
 node_modules/.package-lock.json: package.json package-lock.json

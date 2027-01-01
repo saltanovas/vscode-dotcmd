@@ -1,0 +1,5 @@
+package-lock.json
+dist/
+
+# Copied into vscode-jetcode, which keeps an identical copy
+extras/suggest-widget.css
