@@ -95,7 +95,7 @@ These need Node.js and VS Code's `code` command on your PATH. Without Make, run 
 
 To add a command, create a `DotCommand` in `src/commands/` and register its source in `collectCommands` in `src/completion.js`. To support another language, add it to `dotcmd.languages` in `package.json` and give it an entry in `src/languages.js`: its surround templates, whether *Invert 'if' condition* applies, and which rule in `src/memberAccess.js` tells what its `}` ends.
 
-GitHub Actions runs the tests and builds the `.vsix` on every push. To release a version, update `package.json` and `CHANGELOG.md`, then push its `v<version>` tag. The workflow publishes a GitHub Release with the `.vsix`.
+GitHub Actions runs the tests and the build on pull requests and on `main`. To release a version, update `package.json` and `CHANGELOG.md`, then push its `v<version>` tag. The workflow publishes a GitHub Release with the `.vsix`.
 
 </details>
 
