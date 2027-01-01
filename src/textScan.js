@@ -52,9 +52,15 @@ function matchForward(text, open) {
     let depth = 0;
     for (let i = open; i < text.length; i++) {
         const ch = text[i];
-        if (QUOTES.includes(ch)) { i = skipString(text, i); continue; }
+        if (QUOTES.includes(ch)) {
+            i = skipString(text, i);
+            continue;
+        }
         const commentEnd = skipComment(text, i);
-        if (commentEnd >= 0) { i = commentEnd; continue; }
+        if (commentEnd >= 0) {
+            i = commentEnd;
+            continue;
+        }
         if (ch === text[open]) depth++;
         else if (ch === close && --depth === 0) return i;
     }
@@ -68,7 +74,10 @@ function splitTopLevel(text, operator) {
     let partStart = 0;
     for (let i = 0; i < text.length; i++) {
         const ch = text[i];
-        if (QUOTES.includes(ch)) { i = skipString(text, i); continue; }
+        if (QUOTES.includes(ch)) {
+            i = skipString(text, i);
+            continue;
+        }
         if (ch in CLOSER_OF) depth++;
         else if (ch in OPENER_OF) depth--;
         else if (depth === 0 && text.startsWith(operator, i)) {
@@ -78,7 +87,7 @@ function splitTopLevel(text, operator) {
         }
     }
     parts.push(text.slice(partStart));
-    return parts.map(part => part.trim());
+    return parts.map((part) => part.trim());
 }
 
 /** Whether `text` is one parenthesized group, like `(a && b)` (but not `(a) && (b)`). */
@@ -86,4 +95,13 @@ function isParenthesized(text) {
     return text.startsWith('(') && matchForward(text, 0) === text.length - 1;
 }
 
-module.exports = { IDENTIFIER_CHAR, QUOTES, skipString, skipComment, matchBackward, matchForward, splitTopLevel, isParenthesized };
+module.exports = {
+    IDENTIFIER_CHAR,
+    QUOTES,
+    skipString,
+    skipComment,
+    matchBackward,
+    matchForward,
+    splitTopLevel,
+    isParenthesized,
+};

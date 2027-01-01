@@ -15,9 +15,9 @@ function codeBlock(lines, languageId, note) {
 }
 
 function dedent(lines) {
-    const indents = lines.filter(line => line.trim()).map(indentOf);
+    const indents = lines.filter((line) => line.trim()).map(indentOf);
     const common = indents.length ? Math.min(...indents) : 0;
-    return lines.map(line => line.slice(Math.min(common, indentOf(line))));
+    return lines.map((line) => line.slice(Math.min(common, indentOf(line))));
 }
 
 function indentOf(line) {
@@ -34,8 +34,12 @@ function changedLines(before, edits) {
     let top = 0;
     while (top < before.length && top < after.length && before[top] === after[top]) top++;
     let bottom = 0;
-    while (bottom < before.length - top && bottom < after.length - top
-        && before[before.length - 1 - bottom] === after[after.length - 1 - bottom]) bottom++;
+    while (
+        bottom < before.length - top &&
+        bottom < after.length - top &&
+        before[before.length - 1 - bottom] === after[after.length - 1 - bottom]
+    )
+        bottom++;
     const from = Math.max(0, top - 1);
     const to = Math.min(after.length, after.length - bottom + 1);
     return to > from ? after.slice(from, to) : [];

@@ -11,7 +11,10 @@ function setUp() {
     reset();
     const doc = createDocument('/ws/F.java', 'a\nb\nc\nd');
     const editor = openEditor(doc, new Position(0, 0));
-    const commands = [0, 1, 2].map(line => ({ title: `command ${line}`, highlight: () => new Range(line, 0, line, 1) }));
+    const commands = [0, 1, 2].map((line) => ({
+        title: `command ${line}`,
+        highlight: () => new Range(line, 0, line, 1),
+    }));
     return { focus: new FocusTracker(log), editor, commands };
 }
 
@@ -21,13 +24,13 @@ test('with nothing typed, one focused command tells every row', () => {
     const { focus, editor, commands } = setUp();
     focus.listShown(editor, commands, { inOrder: true, hasHeading: false, cursor: new Position(0, 0) });
     focus.moved(1);
-    focus.moved(1);                       // row 2 = first command (two members above)
+    focus.moved(1); // row 2 = first command (two members above)
     focus.suggestionFocused(commands[0]);
     assert.strictEqual(lastHighlight()[0].start.line, 0);
     focus.moved(1);
     assert.strictEqual(lastHighlight()[0].start.line, 1);
     focus.moved(-1);
-    focus.moved(-1);                      // back on a member: nothing highlighted
+    focus.moved(-1); // back on a member: nothing highlighted
     assert.deepStrictEqual(lastHighlight(), []);
 });
 

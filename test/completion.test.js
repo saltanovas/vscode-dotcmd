@@ -30,8 +30,8 @@ function setUp(text = SOURCE, cursor = new Position(4, 16), languageId = 'java')
     return { doc, editor, focus, provider, list: () => provider.provideCompletionItems(doc, cursor, token) };
 }
 
-const labels = (list) => list.items.map(item => item.label.label);
-const find = (list, title) => list.items.find(item => item.label.label === title);
+const labels = (list) => list.items.map((item) => item.label.label);
+const find = (list, title) => list.items.find((item) => item.label.label === title);
 const commandOf = (item) => item.command.arguments[0];
 
 function answerCodeActions(actionsFor) {
@@ -45,7 +45,12 @@ test('a fix comes first with the red marker, under the heading', async () => {
         edit.replace(uri, new Range(4, 8, 4, 16), 'var x = content;');
         return [
             { title: 'Extract to method', kind: { value: 'refactor.extract.function' } },
-            { title: 'Introduce local variable', kind: { value: 'quickfix' }, diagnostics: [{ severity: 0, range: new Range(4, 8, 4, 15) }], edit },
+            {
+                title: 'Introduce local variable',
+                kind: { value: 'quickfix' },
+                diagnostics: [{ severity: 0, range: new Range(4, 8, 4, 15) }],
+                edit,
+            },
         ];
     });
     const result = await list();
@@ -73,7 +78,13 @@ test('the preview of a code action is its edit, without the typed dot', async ()
 test('editor commands and surround templates are offered for a statement', async () => {
     const { list } = setUp();
     const titles = labels(await list());
-    for (const title of ['Reformat code', 'Add logpoint', 'Copy reference', "Surround with 'try / catch'", "Surround with 'try / catch / finally'"]) {
+    for (const title of [
+        'Reformat code',
+        'Add logpoint',
+        'Copy reference',
+        "Surround with 'try / catch'",
+        "Surround with 'try / catch / finally'",
+    ]) {
         assert.ok(titles.includes(title), title);
     }
     assert.strictEqual(find(await list(), 'Reformat code').filterText, 'Reformat code format fmt');
@@ -106,7 +117,7 @@ test("'...' in a title is shown as '…', so typed dots don't light up in it", a
     const text = SOURCE.replace('content.', 'content..');
     const { list } = setUp(text, new Position(4, 17));
     answerCodeActions(() => [{ title: 'Generate Getters...', kind: { value: 'source.generate.accessors' } }]);
-    const item = (await list()).items.find(item => item.label.label.startsWith('Generate Getters'));
+    const item = (await list()).items.find((item) => item.label.label.startsWith('Generate Getters'));
     assert.strictEqual(item.label.label, 'Generate Getters…');
     assert.ok(item.filterText.startsWith('..Generate Getters...'));
 });
@@ -123,7 +134,7 @@ test('the heading stays while filtering if a command matches', async () => {
     const block = 'class C {\n  void f() {\n    if (a) {\n      b();\n    }.con\n  }\n}';
     const matching = await setUp(block, new Position(4, 9)).list();
     assert.strictEqual(labels(matching)[0], 'Commands');
-    assert.strictEqual(matching.items[0].filterText, '.con');   // after `}` the dot is matched too
+    assert.strictEqual(matching.items[0].filterText, '.con'); // after `}` the dot is matched too
     const none = await setUp(block.replace('.con', '.zzq'), new Position(4, 9)).list();
     assert.ok(!labels(none).includes('Commands'));
 });
@@ -152,27 +163,44 @@ test('a logpoint logs a short expression by value', async () => {
 test('copy reference gives the Java qualified name of the declaration', async () => {
     const { list, editor, doc } = setUp();
     handlers['vscode.executeDefinitionProvider'] = async () => [new vscode.Location(doc.uri, new Range(3, 25, 3, 29))];
-    handlers['vscode.executeDocumentSymbolProvider'] = async () => [{
-        name: 'Configuration', kind: vscode.SymbolKind.Class, range: new Range(2, 0, 7, 1), selectionRange: new Range(2, 14, 2, 27),
-        children: [{ name: 'read(Path)', kind: vscode.SymbolKind.Method, range: new Range(3, 4, 6, 5), selectionRange: new Range(3, 25, 3, 29), children: [] }],
-    }];
+    handlers['vscode.executeDocumentSymbolProvider'] = async () => [
+        {
+            name: 'Configuration',
+            kind: vscode.SymbolKind.Class,
+            range: new Range(2, 0, 7, 1),
+            selectionRange: new Range(2, 14, 2, 27),
+            children: [
+                {
+                    name: 'read(Path)',
+                    kind: vscode.SymbolKind.Method,
+                    range: new Range(3, 4, 6, 5),
+                    selectionRange: new Range(3, 25, 3, 29),
+                    children: [],
+                },
+            ],
+        },
+    ];
     await commandOf(find(await list(), 'Copy reference')).run(editor);
     assert.strictEqual(recorded.clipboard, 'io.github.app.config.Configuration#read');
 });
 
 const rangeOf = ({ start, end }) => [start.line, start.character, end.line, end.character];
 
-test("what ⌘. offered before the dot was typed is listed, e.g. an import", async () => {
+test('what ⌘. offered before the dot was typed is listed, e.g. an import', async () => {
     const { remember } = require('../src/actionsBeforeDot');
     reset();
     const path = `/ws/src/Before${Math.random()}.java`;
     const before = createDocument(path, '    private Path file;');
-    const importPath = { title: "Import 'Path' (java.nio.file)", kind: { value: 'quickfix' }, diagnostics: [{ severity: 0, range: new Range(0, 12, 0, 16) }] };
+    const importPath = {
+        title: "Import 'Path' (java.nio.file)",
+        kind: { value: 'quickfix' },
+        diagnostics: [{ severity: 0, range: new Range(0, 12, 0, 16) }],
+    };
     let cleanText = true;
     handlers['vscode.executeCodeActionProvider'] = async () => (cleanText ? [importPath] : []);
     remember(openEditor(before, new Position(0, 16)));
 
-    cleanText = false;   // with the dot typed, the server no longer offers the import
+    cleanText = false; // with the dot typed, the server no longer offers the import
     const after = createDocument(path, '    private Path..impor file;');
     const editor = openEditor(after, new Position(0, 23));
     const provider = new CommandCompletionProvider(new FocusTracker(log), log);
@@ -181,7 +209,7 @@ test("what ⌘. offered before the dot was typed is listed, e.g. an import", asy
     assert.ok(item, 'import listed');
     assert.strictEqual(item.label.detail, ROW_MARKER.fix);
 
-    cleanText = true;    // accepting removes the dot: the server offers it again, and it is applied
+    cleanText = true; // accepting removes the dot: the server offers it again, and it is applied
     await commandOf(item).run(editor);
     assert.ok(recorded.executed.some(([id]) => id === 'vscode.executeCodeActionProvider'));
 });
@@ -190,19 +218,27 @@ test('what ⌘. offers is asked again when the errors change (e.g. right after a
     const { registerActionsBeforeDot, remember } = require('../src/actionsBeforeDot');
     reset();
     let fireDiagnostics;
-    vscode.languages.onDidChangeDiagnostics = (listener) => { fireDiagnostics = listener; return { dispose() {} }; };
+    vscode.languages.onDidChangeDiagnostics = (listener) => {
+        fireDiagnostics = listener;
+        return { dispose() {} };
+    };
     const registration = registerActionsBeforeDot();
     const path = `/ws/src/Undo${Math.random()}.java`;
     const before = createDocument(path, '    private List pools;');
-    const importList = { title: "Import 'List' (java.util)", kind: { value: 'quickfix' }, diagnostics: [{ severity: 0, range: new Range(0, 12, 0, 16) }] };
-    let errorReported = false;   // the server hasn't reported "List cannot be resolved" yet
-    handlers['vscode.executeCodeActionProvider'] = async (uri, range) => (errorReported && range.start.character === 16 ? [importList] : []);
+    const importList = {
+        title: "Import 'List' (java.util)",
+        kind: { value: 'quickfix' },
+        diagnostics: [{ severity: 0, range: new Range(0, 12, 0, 16) }],
+    };
+    let errorReported = false; // the server hasn't reported "List cannot be resolved" yet
+    handlers['vscode.executeCodeActionProvider'] = async (uri, range) =>
+        errorReported && range.start.character === 16 ? [importList] : [];
     const editor = openEditor(before, new Position(0, 16));
     remember(editor);
 
     errorReported = true;
     fireDiagnostics({ uris: [before.uri] });
-    await new Promise(resolve => setTimeout(resolve, 400));
+    await new Promise((resolve) => setTimeout(resolve, 400));
 
     const after = createDocument(path, '    private List..import pools;');
     openEditor(after, new Position(0, 24));
@@ -235,8 +271,11 @@ test('after the } of an expression (anonymous class, initializer, literal) the m
     ];
     for (const [text, cursor, languageId] of cases) {
         const result = await setUp(text, cursor, languageId).list();
-        const commands = result.items.filter(item => item.label.label !== 'Commands');
+        const commands = result.items.filter((item) => item.label.label !== 'Commands');
         assert.ok(commands.length, text);
-        assert.ok(commands.every(item => item.kind === vscode.CompletionItemKind.Snippet), text);
+        assert.ok(
+            commands.every((item) => item.kind === vscode.CompletionItemKind.Snippet),
+            text,
+        );
     }
 });

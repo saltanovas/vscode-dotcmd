@@ -22,8 +22,10 @@ const requestCache = { key: undefined, promise: undefined };
 async function codeActionCommands(ctx) {
     const queries = queryRanges(ctx.target);
     const beforeDot = actionsBeforeDot(ctx);
-    const [actionsBefore, responses] = await withTimeout(
-        Promise.all([beforeDot ?? [], cachedRequest(ctx, queries)]), CODE_ACTION_TIMEOUT_MS) ?? [[], []];
+    const [actionsBefore, responses] = (await withTimeout(
+        Promise.all([beforeDot ?? [], cachedRequest(ctx, queries)]),
+        CODE_ACTION_TIMEOUT_MS,
+    )) ?? [[], []];
     const titles = new Set();
     const commands = [];
     const add = (action, makeCommand) => {
@@ -34,9 +36,11 @@ async function codeActionCommands(ctx) {
         commands.push(makeCommand());
     };
     const atDot = new vscode.Range(ctx.dot, ctx.dot);
-    actionsBefore.forEach(action => add(action, () => codeActionBeforeDotCommand(ctx, atDot, action)));
+    actionsBefore.forEach((action) => add(action, () => codeActionBeforeDotCommand(ctx, atDot, action)));
     responses.forEach((actions, queryIndex) => {
-        actions.forEach((action, index) => add(action, () => codeActionCommand(ctx, queries[queryIndex], index, action)));
+        actions.forEach((action, index) =>
+            add(action, () => codeActionCommand(ctx, queries[queryIndex], index, action)),
+        );
     });
     return commands;
 }
@@ -56,7 +60,7 @@ function cachedRequest(ctx, queries) {
     const key = `${ctx.uri}#${ctx.doc.offsetAt(ctx.dot)}#${ctx.dotCount}\n${ctx.textWithoutTyped()}`;
     if (requestCache.key !== key) {
         requestCache.key = key;
-        requestCache.promise = Promise.all(queries.map(query => fetchCodeActions(ctx.uri, query)));
+        requestCache.promise = Promise.all(queries.map((query) => fetchCodeActions(ctx.uri, query)));
     }
     return requestCache.promise;
 }
@@ -64,8 +68,10 @@ function cachedRequest(ctx, queries) {
 /** @returns {Promise<(vscode.CodeAction | vscode.Command)[]>} */
 async function fetchCodeActions(uri, query, resolveCount) {
     try {
-        const actions = await asOwnRequest(() => vscode.commands.executeCommand('vscode.executeCodeActionProvider', uri, query, undefined, resolveCount));
-        return (actions ?? []).filter(action => action && !action.disabled);
+        const actions = await asOwnRequest(() =>
+            vscode.commands.executeCommand('vscode.executeCodeActionProvider', uri, query, undefined, resolveCount),
+        );
+        return (actions ?? []).filter((action) => action && !action.disabled);
     } catch {
         return [];
     }
@@ -73,7 +79,7 @@ async function fetchCodeActions(uri, query, resolveCount) {
 
 /** @returns {import('./dotCommand').DotCommand} */
 function codeActionCommand(ctx, query, index, action) {
-    let resolved;   // the action with its edit, resolved while the dot was still in the text
+    let resolved; // the action with its edit, resolved while the dot was still in the text
     const resolve = async () => {
         resolved ??= findSame(await fetchCodeActions(ctx.uri, query, index + 1), action.title, index);
         return resolved;
@@ -93,7 +99,9 @@ function codeActionCommand(ctx, query, index, action) {
         async run() {
             if (resolved) return apply(withoutTypedDot(resolved.edit, ctx), resolved);
             // Not resolved in time: ask again on the text without the dot.
-            const fresh = await retry(async () => findSame(await fetchCodeActions(ctx.uri, query, index + 1), action.title, index));
+            const fresh = await retry(async () =>
+                findSame(await fetchCodeActions(ctx.uri, query, index + 1), action.title, index),
+            );
             if (!fresh) {
                 vscode.window.showInformationMessage(`"${action.title}" is no longer available here.`);
                 return;
@@ -136,19 +144,20 @@ async function apply(edit, action) {
         return;
     }
     if (edit) await vscode.workspace.applyEdit(edit);
-    if (action.command) await vscode.commands.executeCommand(action.command.command, ...(action.command.arguments ?? []));
+    if (action.command)
+        await vscode.commands.executeCommand(action.command.command, ...(action.command.arguments ?? []));
 }
 
 /** The action with this title at `query`, resolved (with its edit). */
 async function fetchResolved(uri, query, title) {
-    const index = (await fetchCodeActions(uri, query)).findIndex(action => action.title === title);
+    const index = (await fetchCodeActions(uri, query)).findIndex((action) => action.title === title);
     if (index < 0) return undefined;
     return findSame(await fetchCodeActions(uri, query, index + 1), title, index);
 }
 
 /** The action with this title, preferably at the same position as before. */
 function findSame(actions, title, index) {
-    return actions[index]?.title === title ? actions[index] : actions.find(action => action.title === title);
+    return actions[index]?.title === title ? actions[index] : actions.find((action) => action.title === title);
 }
 
 async function retry(attempt) {
@@ -165,7 +174,7 @@ function isFixForProblem(action) {
     const kind = kindOf(action);
     const isQuickFix = kind === '' || kind.startsWith('quickfix');
     const severe = [vscode.DiagnosticSeverity.Error, vscode.DiagnosticSeverity.Warning];
-    return isQuickFix && (action.diagnostics ?? []).some(diagnostic => severe.includes(diagnostic.severity));
+    return isQuickFix && (action.diagnostics ?? []).some((diagnostic) => severe.includes(diagnostic.severity));
 }
 
 /**
@@ -186,15 +195,18 @@ function highlightOf(action, query, target) {
 function withoutTypedDot(edit, ctx) {
     if (!edit) return edit;
     const { dot, typedLength } = ctx;
-    const shift = (p) => (p.line !== dot.line || p.character <= dot.character)
-        ? p
-        : new vscode.Position(p.line, Math.max(dot.character, p.character - typedLength));
+    const shift = (p) =>
+        p.line !== dot.line || p.character <= dot.character
+            ? p
+            : new vscode.Position(p.line, Math.max(dot.character, p.character - typedLength));
     const moved = new vscode.WorkspaceEdit();
     for (const [uri, edits] of edit.entries()) {
         const inThisFile = uri.toString() === ctx.uri.toString();
         for (const textEdit of edits) {
             if (!textEdit.range) continue;
-            const range = inThisFile ? new vscode.Range(shift(textEdit.range.start), shift(textEdit.range.end)) : textEdit.range;
+            const range = inThisFile
+                ? new vscode.Range(shift(textEdit.range.start), shift(textEdit.range.end))
+                : textEdit.range;
             moved.replace(uri, range, textEdit.newText ?? textEdit.snippet?.value ?? '');
         }
     }
@@ -202,7 +214,10 @@ function withoutTypedDot(edit, ctx) {
 }
 
 function editsOn(uri, edit) {
-    return edit.entries().filter(([u]) => u.toString() === uri.toString()).flatMap(([, edits]) => edits);
+    return edit
+        .entries()
+        .filter(([u]) => u.toString() === uri.toString())
+        .flatMap(([, edits]) => edits);
 }
 
 function kindOf(action) {
@@ -216,10 +231,12 @@ function isPlainCommand(action) {
 
 function withTimeout(promise, ms) {
     let timer;
-    const timeout = new Promise(resolve => { timer = setTimeout(resolve, ms, undefined); });
+    const timeout = new Promise((resolve) => {
+        timer = setTimeout(resolve, ms, undefined);
+    });
     return Promise.race([promise, timeout]).finally(() => clearTimeout(timer));
 }
 
-const sleep = (ms) => new Promise(resolve => setTimeout(resolve, ms));
+const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
 module.exports = { codeActionCommands, isFixForProblem };

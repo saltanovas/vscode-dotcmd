@@ -30,7 +30,7 @@ const CLOSING_BRACE_RULES = {
      */
     java(text) {
         const open = matchBackward(text, text.length - 1);
-        if (open < 0) return true;   // can't tell: keep the usual order
+        if (open < 0) return true; // can't tell: keep the usual order
         const before = text.slice(0, open).trimEnd();
         if (before.endsWith(']')) return JAVA_ARRAY_CREATION.test(before);
         if (!before.endsWith(')')) return false;

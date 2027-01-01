@@ -79,7 +79,7 @@ class DotContext {
 
     /** One level of indentation in the editor showing the document. */
     indentUnit() {
-        const editor = vscode.window.visibleTextEditors.find(e => e.document === this.doc);
+        const editor = vscode.window.visibleTextEditors.find((e) => e.document === this.doc);
         const { insertSpaces, tabSize } = editor?.options ?? {};
         if (insertSpaces === false) return '\t';
         return ' '.repeat(typeof tabSize === 'number' ? tabSize : 4);

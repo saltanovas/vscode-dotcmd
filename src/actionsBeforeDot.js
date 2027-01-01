@@ -23,11 +23,11 @@ function registerActionsBeforeDot() {
         timer = setTimeout(() => remember(editor), CURSOR_REST_MS);
     };
     return vscode.Disposable.from(
-        vscode.window.onDidChangeTextEditorSelection(event => later(event.textEditor)),
-        vscode.languages.onDidChangeDiagnostics(event => {
+        vscode.window.onDidChangeTextEditorSelection((event) => later(event.textEditor)),
+        vscode.languages.onDidChangeDiagnostics((event) => {
             const editor = vscode.window.activeTextEditor;
             const uri = editor?.document.uri.toString();
-            if (editor && event.uris.some(changed => changed.toString() === uri)) later(editor);
+            if (editor && event.uris.some((changed) => changed.toString() === uri)) later(editor);
         }),
         { dispose: () => clearTimeout(timer) },
     );
@@ -50,8 +50,14 @@ function remember(editor) {
 
 async function fetch(uri, position) {
     try {
-        const actions = await asOwnRequest(() => vscode.commands.executeCommand('vscode.executeCodeActionProvider', uri, new vscode.Range(position, position)));
-        return (actions ?? []).filter(action => action && !action.disabled);
+        const actions = await asOwnRequest(() =>
+            vscode.commands.executeCommand(
+                'vscode.executeCodeActionProvider',
+                uri,
+                new vscode.Range(position, position),
+            ),
+        );
+        return (actions ?? []).filter((action) => action && !action.disabled);
     } catch {
         return [];
     }

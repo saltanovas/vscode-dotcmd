@@ -12,21 +12,93 @@ const { sameTitle } = require('./dotCommand');
  * or 'imports'. `keys`: VS Code's default shortcut, shown next to the title.
  */
 const EDITOR_COMMANDS = [
-    { title: 'Reformat code', keys: { mac: '⌘K ⌘F', other: 'Ctrl+K Ctrl+F' }, aliases: 'format fmt', on: 'target', run: formatTarget },
-    { title: 'Optimize imports', keys: { mac: '⇧⌥O', other: 'Shift+Alt+O' }, aliases: 'organize imports', on: 'imports', run: execute('editor.action.organizeImports') },
-    { title: 'Comment with line comment', keys: { mac: '⌘/', other: 'Ctrl+/' }, aliases: 'toggle comment //', on: 'target', run: lineComment },
-    { title: 'Comment with block comment', keys: { mac: '⇧⌥A', windows: 'Shift+Alt+A', other: 'Ctrl+Shift+A' }, aliases: 'toggle comment /*', on: 'target', run: onSelectedTarget('editor.action.blockComment') },
+    {
+        title: 'Reformat code',
+        keys: { mac: '⌘K ⌘F', other: 'Ctrl+K Ctrl+F' },
+        aliases: 'format fmt',
+        on: 'target',
+        run: formatTarget,
+    },
+    {
+        title: 'Optimize imports',
+        keys: { mac: '⇧⌥O', other: 'Shift+Alt+O' },
+        aliases: 'organize imports',
+        on: 'imports',
+        run: execute('editor.action.organizeImports'),
+    },
+    {
+        title: 'Comment with line comment',
+        keys: { mac: '⌘/', other: 'Ctrl+/' },
+        aliases: 'toggle comment //',
+        on: 'target',
+        run: lineComment,
+    },
+    {
+        title: 'Comment with block comment',
+        keys: { mac: '⇧⌥A', windows: 'Shift+Alt+A', other: 'Ctrl+Shift+A' },
+        aliases: 'toggle comment /*',
+        on: 'target',
+        run: onSelectedTarget('editor.action.blockComment'),
+    },
     { title: 'Select element', aliases: 'selection', on: 'target', run: selectTarget },
     { title: 'Delete element', aliases: 'remove', on: 'target', run: deleteTarget, preview: previewDelete },
-    { title: 'Add logpoint', aliases: 'log print debug trace', on: 'target', run: addLogpoint, preview: previewLogpoint },
-    { title: 'Toggle breakpoint', keys: { mac: 'F9', other: 'F9' }, aliases: 'debug stop', on: 'target', run: toggleBreakpoint },
-    { title: 'Rename…', keys: { mac: 'F2', other: 'F2' }, aliases: 'refactor', on: 'name', run: atName('editor.action.rename') },
-    { title: 'Find usages', keys: { mac: '⇧F12', other: 'Shift+F12' }, aliases: 'references', on: 'name', run: atName('editor.action.goToReferences') },
-    { title: 'Go to declaration', keys: { mac: 'F12', other: 'F12' }, aliases: 'definition goto', on: 'name', run: atName('editor.action.revealDefinition') },
-    { title: 'Go to implementation', keys: { mac: '⌘F12', other: 'Ctrl+F12' }, aliases: 'implementations goto', on: 'name', run: atName('editor.action.goToImplementation') },
-    { title: 'Quick documentation', keys: { mac: '⌘K ⌘I', other: 'Ctrl+K Ctrl+I' }, aliases: 'docs javadoc hover', on: 'name', run: atName('editor.action.showHover') },
+    {
+        title: 'Add logpoint',
+        aliases: 'log print debug trace',
+        on: 'target',
+        run: addLogpoint,
+        preview: previewLogpoint,
+    },
+    {
+        title: 'Toggle breakpoint',
+        keys: { mac: 'F9', other: 'F9' },
+        aliases: 'debug stop',
+        on: 'target',
+        run: toggleBreakpoint,
+    },
+    {
+        title: 'Rename…',
+        keys: { mac: 'F2', other: 'F2' },
+        aliases: 'refactor',
+        on: 'name',
+        run: atName('editor.action.rename'),
+    },
+    {
+        title: 'Find usages',
+        keys: { mac: '⇧F12', other: 'Shift+F12' },
+        aliases: 'references',
+        on: 'name',
+        run: atName('editor.action.goToReferences'),
+    },
+    {
+        title: 'Go to declaration',
+        keys: { mac: 'F12', other: 'F12' },
+        aliases: 'definition goto',
+        on: 'name',
+        run: atName('editor.action.revealDefinition'),
+    },
+    {
+        title: 'Go to implementation',
+        keys: { mac: '⌘F12', other: 'Ctrl+F12' },
+        aliases: 'implementations goto',
+        on: 'name',
+        run: atName('editor.action.goToImplementation'),
+    },
+    {
+        title: 'Quick documentation',
+        keys: { mac: '⌘K ⌘I', other: 'Ctrl+K Ctrl+I' },
+        aliases: 'docs javadoc hover',
+        on: 'name',
+        run: atName('editor.action.showHover'),
+    },
     { title: 'Type hierarchy', aliases: 'supertypes subtypes', on: 'name', run: atName('editor.showTypeHierarchy') },
-    { title: 'Call hierarchy', keys: { mac: '⌥⇧H', other: 'Shift+Alt+H' }, aliases: 'callers', on: 'name', run: atName('editor.showCallHierarchy') },
+    {
+        title: 'Call hierarchy',
+        keys: { mac: '⌥⇧H', other: 'Shift+Alt+H' },
+        aliases: 'callers',
+        on: 'name',
+        run: atName('editor.showCallHierarchy'),
+    },
     { title: 'Copy reference', aliases: 'qualified name', on: 'name', run: copyReferenceToClipboard },
 ];
 
@@ -38,11 +110,10 @@ const EDITOR_COMMANDS = [
  * @returns {import('./dotCommand').DotCommand[]}
  */
 function editorCommands(ctx, offeredTitles, on) {
-    return EDITOR_COMMANDS
-        .filter(spec => !on || on.includes(spec.on))
-        .filter(spec => spec.on !== 'name' || ctx.target.name)
-        .filter(spec => !offeredTitles.some(title => sameTitle(title, spec.title)))
-        .map(spec => ({
+    return EDITOR_COMMANDS.filter((spec) => !on || on.includes(spec.on))
+        .filter((spec) => spec.on !== 'name' || ctx.target.name)
+        .filter((spec) => !offeredTitles.some((title) => sameTitle(title, spec.title)))
+        .map((spec) => ({
             ctx,
             title: spec.title,
             group: GROUP.editor,
@@ -132,10 +203,11 @@ async function deleteTarget(editor, ctx) {
     const doc = editor.document;
     const firstLine = doc.lineAt(range.start.line);
     const lastLine = doc.lineAt(range.end.line);
-    const fillsLines = range.start.character <= firstLine.firstNonWhitespaceCharacterIndex
-        && lastLine.text.slice(range.end.character).trim() === '';
+    const fillsLines =
+        range.start.character <= firstLine.firstNonWhitespaceCharacterIndex &&
+        lastLine.text.slice(range.end.character).trim() === '';
     const deleted = fillsLines ? lastLine.rangeIncludingLineBreak.with({ start: firstLine.range.start }) : range;
-    await editor.edit(builder => builder.delete(deleted));
+    await editor.edit((builder) => builder.delete(deleted));
 }
 
 function previewDelete(ctx) {
@@ -168,7 +240,8 @@ function previewLogpoint(ctx) {
 /** What a logpoint logs: a short expression with its value, otherwise that the line was reached. */
 function logMessage(doc, target) {
     const text = doc.getText(target.range).trim();
-    const isShortExpression = target.range.isSingleLine && text.length <= LIMITS.logExpressionLength && !/[;{}]$/.test(text);
+    const isShortExpression =
+        target.range.isSingleLine && text.length <= LIMITS.logExpressionLength && !/[;{}]$/.test(text);
     if (isShortExpression) return `${text} = {${text}}`;
     const fileName = doc.uri.path.split('/').pop();
     return `${fileName}:${target.range.start.line + 1} reached`;

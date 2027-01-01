@@ -33,8 +33,9 @@ class CommandCompletionProvider {
         if (token.isCancellationRequested || !commands.length) return undefined;
 
         const items = commands.map((command, index) => toCompletionItem(command, index));
-        const hasHeading = settings.showHeading
-            && (ctx.filter === '' || items.some(item => matchesFilter(ctx.filter, item.filterText)));
+        const hasHeading =
+            settings.showHeading &&
+            (ctx.filter === '' || items.some((item) => matchesFilter(ctx.filter, item.filterText)));
         if (hasHeading) items.unshift(headingItem(ctx));
 
         const editor = vscode.window.activeTextEditor;
@@ -70,21 +71,25 @@ class CommandCompletionProvider {
  */
 async function collectCommands(ctx) {
     const codeActions = await codeActionCommands(ctx);
-    const offeredTitles = codeActions.map(command => command.title);
+    const offeredTitles = codeActions.map((command) => command.title);
     const commands = [
         ...codeActions,
         ...invertIfCommands(ctx),
         ...editorCommands(ctx, offeredTitles),
         ...surroundCommands(ctx, offeredTitles),
     ];
-    return commands.sort((a, b) => a.group - b.group);   // stable: keeps the order within a group
+    return commands.sort((a, b) => a.group - b.group); // stable: keeps the order within a group
 }
 
 /** A command as a suggestion. Where it sorts depends on the dots typed (see DotContext). */
 function toCompletionItem(command, index) {
     const { ctx } = command;
     const marker = command.group === GROUP.fix ? ROW_MARKER.fix : ROW_MARKER.command;
-    const label = { label: displayTitle(command.title), detail: marker, description: command.keys && `(${command.keys})` };
+    const label = {
+        label: displayTitle(command.title),
+        detail: marker,
+        description: command.keys && `(${command.keys})`,
+    };
     const item = new vscode.CompletionItem(label, ctx.itemKind);
     item.insertText = '';
     item.range = ctx.replaceRange;

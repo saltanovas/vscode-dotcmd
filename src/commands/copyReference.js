@@ -23,7 +23,8 @@ async function copyReference(doc, name) {
 
 async function declarationOf(doc, name) {
     try {
-        const [declaration] = await vscode.commands.executeCommand('vscode.executeDefinitionProvider', doc.uri, name) ?? [];
+        const [declaration] =
+            (await vscode.commands.executeCommand('vscode.executeDefinitionProvider', doc.uri, name)) ?? [];
         if (declaration) {
             const range = declaration.targetSelectionRange ?? declaration.targetRange ?? declaration.range;
             return { uri: declaration.targetUri ?? declaration.uri, position: range.start };
@@ -36,10 +37,15 @@ async function declarationOf(doc, name) {
 
 /** `package.Outer.Inner#member` for the declaration at `position`. */
 async function javaReference(doc, position) {
-    const symbols = await vscode.commands.executeCommand('vscode.executeDocumentSymbolProvider', doc.uri) ?? [];
+    const symbols = (await vscode.commands.executeCommand('vscode.executeDocumentSymbolProvider', doc.uri)) ?? [];
     const path = symbolPath(symbols, position);
-    const typeKinds = [vscode.SymbolKind.Class, vscode.SymbolKind.Interface, vscode.SymbolKind.Enum, vscode.SymbolKind.Struct];
-    const types = path.filter(symbol => typeKinds.includes(symbol.kind)).map(symbol => symbol.name);
+    const typeKinds = [
+        vscode.SymbolKind.Class,
+        vscode.SymbolKind.Interface,
+        vscode.SymbolKind.Enum,
+        vscode.SymbolKind.Struct,
+    ];
+    const types = path.filter((symbol) => typeKinds.includes(symbol.kind)).map((symbol) => symbol.name);
     if (!types.length) return undefined;
     const innermost = path[path.length - 1];
     const member = typeKinds.includes(innermost.kind) ? undefined : innermost.name.replace(PARAMETERS, '');
@@ -52,7 +58,7 @@ function symbolPath(symbols, position) {
     const path = [];
     let level = symbols;
     for (;;) {
-        const symbol = level.find(s => s.range?.contains(position));
+        const symbol = level.find((s) => s.range?.contains(position));
         if (!symbol) return path;
         path.push(symbol);
         if (symbol.selectionRange?.contains(position)) return path;

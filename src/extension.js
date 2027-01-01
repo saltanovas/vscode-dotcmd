@@ -34,7 +34,7 @@ function activate(context) {
             focus.clear('escape');
             await vscode.commands.executeCommand('hideSuggestWidget');
         }),
-        vscode.window.onDidChangeTextEditorSelection(event => {
+        vscode.window.onDidChangeTextEditorSelection((event) => {
             if (event.textEditor === focus.editor && !focus.isOwnCursorChange(event)) focus.clear('cursor moved');
         }),
         vscode.window.onDidChangeActiveTextEditor(() => focus.clear('editor changed')),
@@ -48,17 +48,31 @@ function activate(context) {
 function registerForConfiguredLanguages(provider) {
     const register = () => {
         const { languages } = readSettings();
-        const completion = vscode.languages.registerCompletionItemProvider(languages.map(language => ({ language })), provider, '.');
+        const completion = vscode.languages.registerCompletionItemProvider(
+            languages.map((language) => ({ language })),
+            provider,
+            '.',
+        );
         const menu = registerCodeActionMenu(languages);
-        return { dispose: () => { completion.dispose(); menu.dispose(); } };
+        return {
+            dispose: () => {
+                completion.dispose();
+                menu.dispose();
+            },
+        };
     };
     let registration = register();
-    const listener = vscode.workspace.onDidChangeConfiguration(event => {
+    const listener = vscode.workspace.onDidChangeConfiguration((event) => {
         if (!event.affectsConfiguration(`${SETTINGS_SECTION}.languages`)) return;
         registration.dispose();
         registration = register();
     });
-    return { dispose: () => { listener.dispose(); registration.dispose(); } };
+    return {
+        dispose: () => {
+            listener.dispose();
+            registration.dispose();
+        },
+    };
 }
 
 /** @param {import('./commands/dotCommand').DotCommand} command */
@@ -81,7 +95,9 @@ async function contextActionsFromList(focus) {
     focus.clear('⌘.');
     await vscode.commands.executeCommand('hideSuggestWidget');
     if (editor && ctx && editor.document === ctx.doc) {
-        await editor.edit(builder => builder.delete(new vscode.Range(ctx.dot, ctx.dot.translate(0, ctx.typedLength))));
+        await editor.edit((builder) =>
+            builder.delete(new vscode.Range(ctx.dot, ctx.dot.translate(0, ctx.typedLength))),
+        );
         editor.selection = new vscode.Selection(ctx.dot, ctx.dot);
     }
     await vscode.commands.executeCommand('editor.action.quickFix');

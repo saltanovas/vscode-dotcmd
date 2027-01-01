@@ -34,8 +34,10 @@ test('the branches are swapped', () => {
 
 test('an else-if chain is nested in the first branch', () => {
     const text = 'if (a) {\n        x();\n    } else if (b) {\n        y();\n    }';
-    assert.strictEqual(invertIf(text, '    '),
-        'if (!a) {\n        if (b) {\n            y();\n        }\n    } else {\n        x();\n    }');
+    assert.strictEqual(
+        invertIf(text, '    '),
+        'if (!a) {\n        if (b) {\n            y();\n        }\n    } else {\n        x();\n    }',
+    );
 });
 
 test('an if without braces is not offered', () => {

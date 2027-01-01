@@ -23,7 +23,7 @@ test('Java: only an anonymous class or an array creation can be followed by a me
         'for (int i = 0; i < n; i++) {\n}',
         'try {\n} catch (Exception e) {\n} finally {\n}',
         'void run() {\n}',
-        'list.forEach(x -> {\n    go(x);\n})'.slice(0, -1),   // the lambda body's }
+        'list.forEach(x -> {\n    go(x);\n})'.slice(0, -1), // the lambda body's }
         'static {\n}',
         'synchronized (this) {\n}',
         'int[] a = {1, 2}',
@@ -43,7 +43,16 @@ test('other languages: control-flow statements only', () => {
 test('every language names a closing-brace rule that exists', () => {
     const { languageSupport } = require('../src/languages');
     const { CLOSING_BRACE_RULES } = require('../src/memberAccess');
-    for (const id of ['java', 'javascript', 'typescript', 'javascriptreact', 'typescriptreact', 'go', 'python', 'unknown']) {
+    for (const id of [
+        'java',
+        'javascript',
+        'typescript',
+        'javascriptreact',
+        'typescriptreact',
+        'go',
+        'python',
+        'unknown',
+    ]) {
         assert.ok(CLOSING_BRACE_RULES[languageSupport(id).closingBrace], id);
     }
 });

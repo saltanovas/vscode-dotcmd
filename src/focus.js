@@ -48,12 +48,14 @@ class FocusTracker {
         this.hasHeading = hasHeading;
         this.cursor = cursor;
         this.version = editor.document.version;
-        this.focusedRow = inOrder ? 0 : undefined;   // VS Code focuses the first row
+        this.focusedRow = inOrder ? 0 : undefined; // VS Code focuses the first row
         this.focusedIndex = undefined;
         this.firstCommandRow = undefined;
         this.lastDirection = 1;
         vscode.commands.executeCommand('setContext', LISTED_CONTEXT_KEY, true);
-        this.log.trace(`list: ${commands.length} commands, ${inOrder ? 'nothing typed' : 'filtered'}${hasHeading ? ', with heading' : ''}`);
+        this.log.trace(
+            `list: ${commands.length} commands, ${inOrder ? 'nothing typed' : 'filtered'}${hasHeading ? ', with heading' : ''}`,
+        );
         this.#updateHighlight();
     }
 
@@ -103,8 +105,9 @@ class FocusTracker {
      */
     isOwnCursorChange(event) {
         const active = event.selections[0]?.active;
-        return Boolean(active && this.cursor && active.isEqual(this.cursor)
-            && event.textEditor.document.version === this.version);
+        return Boolean(
+            active && this.cursor && active.isEqual(this.cursor) && event.textEditor.document.version === this.version,
+        );
     }
 
     /** Stop tracking: the list is gone or a command was chosen. */
@@ -123,8 +126,8 @@ class FocusTracker {
         this.hasHeading = false;
         this.cursor = undefined;
         this.version = undefined;
-        this.focusedRow = undefined;      // focused row from the top of the list, if known
-        this.focusedIndex = undefined;    // index of the focused command (-1: heading), if known
+        this.focusedRow = undefined; // focused row from the top of the list, if known
+        this.focusedIndex = undefined; // index of the focused command (-1: heading), if known
         this.firstCommandRow = undefined; // row of our first command, once learned
     }
 
@@ -142,8 +145,10 @@ class FocusTracker {
             this.firstCommandRow = focusedRow - focusedIndex;
         }
         if (this.firstCommandRow === undefined) return;
-        if (focusedIndex === undefined && focusedRow !== undefined) this.focusedIndex = focusedRow - this.firstCommandRow;
-        if (focusedRow === undefined && focusedIndex !== undefined) this.focusedRow = this.firstCommandRow + focusedIndex;
+        if (focusedIndex === undefined && focusedRow !== undefined)
+            this.focusedIndex = focusedRow - this.firstCommandRow;
+        if (focusedRow === undefined && focusedIndex !== undefined)
+            this.focusedRow = this.firstCommandRow + focusedIndex;
     }
 
     #updateHighlight() {

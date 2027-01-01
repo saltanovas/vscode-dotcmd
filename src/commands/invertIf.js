@@ -14,7 +14,16 @@ const TITLE = "Invert 'if' condition";
 const ALIASES = 'negate flip swap';
 
 const COMPARISON_OPERATORS = ['===', '!==', '==', '!=', '<=', '>=', '<', '>'];
-const INVERSE_OPERATOR = { '===': '!==', '!==': '===', '==': '!=', '!=': '==', '<=': '>', '>=': '<', '<': '>=', '>': '<=' };
+const INVERSE_OPERATOR = {
+    '===': '!==',
+    '!==': '===',
+    '==': '!=',
+    '!=': '==',
+    '<=': '>',
+    '>=': '<',
+    '<': '>=',
+    '>': '<=',
+};
 /** A name, field access or call chain that `!` can be put in front of without parentheses. */
 const SIMPLE_OPERAND = /^[\w$.]+(\([^()]*\))*$/;
 /** Operators around which a comparison must not be flipped: ternary, lambda, shift, assignment, instanceof. */
@@ -29,21 +38,23 @@ function invertIfCommands(ctx) {
     const { range } = ctx.target;
     const inverted = () => invertIf(ctx.doc.getText(range), ctx.indentUnit());
     if (!inverted()) return [];
-    return [{
-        ctx,
-        title: TITLE,
-        group: GROUP.codeAction,
-        aliases: ALIASES,
-        highlight: () => range,
-        preview() {
-            const indent = ctx.linesWithoutTyped()[range.start.line].slice(0, range.start.character);
-            return codeBlock((indent + inverted()).split('\n'), ctx.languageId);
+    return [
+        {
+            ctx,
+            title: TITLE,
+            group: GROUP.codeAction,
+            aliases: ALIASES,
+            highlight: () => range,
+            preview() {
+                const indent = ctx.linesWithoutTyped()[range.start.line].slice(0, range.start.character);
+                return codeBlock((indent + inverted()).split('\n'), ctx.languageId);
+            },
+            async run(editor) {
+                const text = inverted();
+                if (text) await editor.edit((builder) => builder.replace(range, text));
+            },
         },
-        async run(editor) {
-            const text = inverted();
-            if (text) await editor.edit(builder => builder.replace(range, text));
-        },
-    }];
+    ];
 }
 
 /**
@@ -56,9 +67,12 @@ function invertIf(text, indentUnit) {
     const statement = parseIf(text);
     if (!statement) return undefined;
     const { condition, thenBody, closingIndent, elseBody } = statement;
-    const newThen = elseBody === undefined ? `\n${closingIndent}`
-        : elseBody.isIf ? nestElseIf(elseBody.text, closingIndent, indentUnit)
-        : elseBody.text;
+    const newThen =
+        elseBody === undefined
+            ? `\n${closingIndent}`
+            : elseBody.isIf
+              ? nestElseIf(elseBody.text, closingIndent, indentUnit)
+              : elseBody.text;
     return `if (${negate(condition)}) {${newThen}} else {${thenBody}}`;
 }
 

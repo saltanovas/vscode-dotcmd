@@ -31,7 +31,8 @@ function stepOverHeading(focus) {
 /** @param {import('./focus').FocusTracker} focus */
 function registerNavigation(focus) {
     return NAVIGATION.map(({ command, delta, suggestCommand }) =>
-        vscode.commands.registerCommand(command, () => moveFocus(focus, delta, suggestCommand)));
+        vscode.commands.registerCommand(command, () => moveFocus(focus, delta, suggestCommand)),
+    );
 }
 
 module.exports = { registerNavigation, stepOverHeading };

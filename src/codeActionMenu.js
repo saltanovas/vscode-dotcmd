@@ -18,27 +18,34 @@ const { asOwnRequest, isOwnRequest } = require('./ownRequests');
 
 /** The menu groups actions by kind under headers; actions without a kind go under "More Actions…". */
 const KIND = Object.freeze({
-    surround: vscode.CodeActionKind.Refactor.append('surround'),   // VS Code's "Surround With" kind
+    surround: vscode.CodeActionKind.Refactor.append('surround'), // VS Code's "Surround With" kind
     rewrite: vscode.CodeActionKind.RefactorRewrite,
 });
 
 /** Our commands that the menu already offers under another title. */
 const ALREADY_IN_MENU = new Set([
-    'Optimize imports',   // the language server's "Organize imports", under Source Actions
+    'Optimize imports', // the language server's "Organize imports", under Source Actions
 ]);
 
 /** Words under the cursor that aren't names: no Rename or Find usages for `if`. */
-const KEYWORDS = new Set(('if else for while do switch case default try catch finally return throw new this super '
-    + 'class interface enum record extends implements import package public private protected static final abstract '
-    + 'void var let const function async await yield typeof instanceof in of break continue synchronized func go select '
-    + 'def elif lambda with pass raise from as').split(' '));
+const KEYWORDS = new Set(
+    (
+        'if else for while do switch case default try catch finally return throw new this super ' +
+        'class interface enum record extends implements import package public private protected static final abstract ' +
+        'void var let const function async await yield typeof instanceof in of break continue synchronized func go select ' +
+        'def elif lambda with pass raise from as'
+    ).split(' '),
+);
 
 /** Keywords that continue a statement after its block closes: `} else {`, `} catch (e) {`… */
 const CONTINUATION = /^\s*(else|catch|finally)\b/;
 
 /** @param {string[]} languages */
 function registerCodeActionMenu(languages) {
-    return vscode.languages.registerCodeActionsProvider(languages.map(language => ({ language })), { provideCodeActions });
+    return vscode.languages.registerCodeActionsProvider(
+        languages.map((language) => ({ language })),
+        { provideCodeActions },
+    );
 }
 
 async function provideCodeActions(doc, range, context) {
@@ -48,17 +55,21 @@ async function provideCodeActions(doc, range, context) {
 
     const inMenu = await titlesInMenu(doc, range);
     const offered = [...inMenu, ...ALREADY_IN_MENU];
-    const commands = range.isEmpty ? commandsAtCursor(doc, range.start, offered) : commandsForSelection(doc, range, offered);
+    const commands = range.isEmpty
+        ? commandsAtCursor(doc, range.start, offered)
+        : commandsForSelection(doc, range, offered);
     return commands.map(toCodeAction);
 }
 
 /** Titles of what the other providers put in the menu here. */
 async function titlesInMenu(doc, range) {
-    const request = asOwnRequest(() => vscode.commands.executeCommand('vscode.executeCodeActionProvider', doc.uri, range));
-    const timeout = new Promise(resolve => setTimeout(resolve, CODE_ACTION_TIMEOUT_MS, []));
+    const request = asOwnRequest(() =>
+        vscode.commands.executeCommand('vscode.executeCodeActionProvider', doc.uri, range),
+    );
+    const timeout = new Promise((resolve) => setTimeout(resolve, CODE_ACTION_TIMEOUT_MS, []));
     try {
-        const actions = await Promise.race([request, timeout]) ?? [];
-        return actions.map(action => action.title);
+        const actions = (await Promise.race([request, timeout])) ?? [];
+        return actions.map((action) => action.title);
     } catch {
         return [];
     }
@@ -99,18 +110,11 @@ function commandsForSelection(doc, selection, offered) {
         isStatement: coversWholeLines(doc, selection),
     };
     const ctx = contextFor(doc, selection.end, target);
-    return [
-        ...(isName ? editorCommands(ctx, offered, ['name']) : []),
-        ...statementCommands(ctx, offered),
-    ];
+    return [...(isName ? editorCommands(ctx, offered, ['name']) : []), ...statementCommands(ctx, offered)];
 }
 
 function statementCommands(ctx, offered) {
-    return [
-        ...invertIfCommands(ctx),
-        ...surroundCommands(ctx, offered),
-        ...editorCommands(ctx, offered, ['target']),
-    ];
+    return [...invertIfCommands(ctx), ...surroundCommands(ctx, offered), ...editorCommands(ctx, offered, ['target'])];
 }
 
 /** A context as if a dot had been typed at `end`, with nothing typed. */
@@ -128,15 +132,21 @@ function statementEnd(doc, line) {
     let i = doc.offsetAt(new vscode.Position(line, doc.lineAt(line).firstNonWhitespaceCharacterIndex));
     for (; i < all.length; i++) {
         const ch = all[i];
-        if (QUOTES.includes(ch)) { i = skipString(all, i); continue; }
+        if (QUOTES.includes(ch)) {
+            i = skipString(all, i);
+            continue;
+        }
         const commentEnd = skipComment(all, i);
-        if (commentEnd >= 0) { i = commentEnd; continue; }
+        if (commentEnd >= 0) {
+            i = commentEnd;
+            continue;
+        }
         if (ch === '(' || ch === '[') depth++;
         else if (ch === ')' || ch === ']') depth--;
         else if (depth > 0) continue;
         else if (ch === ';') return doc.positionAt(i).line === line ? doc.positionAt(i + 1) : undefined;
         else if (ch === '{') return blockChainEnd(doc, all, i);
-        else if (ch === '}') return undefined;   // left the enclosing block
+        else if (ch === '}') return undefined; // left the enclosing block
     }
     return undefined;
 }
@@ -156,14 +166,18 @@ function blockChainEnd(doc, all, open) {
 function coversWholeLines(doc, range) {
     const first = doc.lineAt(range.start.line);
     const last = doc.lineAt(range.end.line);
-    return range.start.character <= first.firstNonWhitespaceCharacterIndex
-        && last.text.slice(range.end.character).trim() === '';
+    return (
+        range.start.character <= first.firstNonWhitespaceCharacterIndex &&
+        last.text.slice(range.end.character).trim() === ''
+    );
 }
 
 function toCodeAction(command) {
-    const kind = command.title.startsWith('Surround with') ? KIND.surround
-        : command.title.startsWith('Invert') ? KIND.rewrite
-        : undefined;
+    const kind = command.title.startsWith('Surround with')
+        ? KIND.surround
+        : command.title.startsWith('Invert')
+          ? KIND.rewrite
+          : undefined;
     const action = new vscode.CodeAction(command.title, kind);
     action.command = { command: COMMANDS.run, title: command.title, arguments: [command] };
     return action;
